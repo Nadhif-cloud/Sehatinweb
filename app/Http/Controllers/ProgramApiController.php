@@ -6,8 +6,9 @@ use App\Http\Requests\StoreProgramRequest;
 use App\Http\Requests\UpdateProgramRequest;
 use App\Models\Program;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
 
-/** Menangani CRUD program untuk REST API dan mengirim hasil dalam format JSON. */
+/** Menangani CRUD program untuk REST API termasuk dukungan upload gambar ke storage public. */
 class ProgramApiController extends Controller
 {
     /** GET /api/programs: ambil seluruh program dari database. */
@@ -18,10 +19,17 @@ class ProgramApiController extends Controller
         ]);
     }
 
-    /** POST /api/programs: validasi dan simpan program baru, lalu balas dengan status 201. */
+    /** POST /api/programs: validasi dan simpan program baru (beserta file image jika dikirim). */
     public function store(StoreProgramRequest $request): JsonResponse
     {
-        $program = Program::create($request->validated());
+        $validated = $request->validated();
+
+        // Jika request multipart menyertakan file image, simpan ke disk public.
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('programs', 'public');
+        }
+
+        $program = Program::create($validated);
 
         return response()->json([
             'message' => 'Program berhasil ditambahkan.',
@@ -29,16 +37,28 @@ class ProgramApiController extends Controller
         ], 201);
     }
 
-    /** GET /api/programs/{program}: tampilkan satu program berdasarkan ID (route model binding). */
+    /** GET /api/programs/{program}: tampilkan satu program berdasarkan ID. */
     public function show(Program $program): JsonResponse
     {
         return response()->json(['data' => $program]);
     }
 
-    /** PUT/PATCH /api/programs/{program}: validasi dan perbarui program yang dipilih. */
+    /** PUT/PATCH /api/programs/{program}: perbarui data dan ganti file gambar bila ada upload baru. */
     public function update(UpdateProgramRequest $request, Program $program): JsonResponse
     {
-        $program->update($request->validated());
+        $validated = $request->validated();
+
+        if ($request->hasFile('image')) {
+            if ($program->image && Storage::disk('public')->exists($program->image)) {
+                Storage::disk('public')->delete($program->image);
+            }
+
+            $validated['image'] = $request->file('image')->store('programs', 'public');
+        } else {
+            unset($validated['image']);
+        }
+
+        $program->update($validated);
 
         return response()->json([
             'message' => 'Program berhasil diperbarui.',
@@ -46,9 +66,13 @@ class ProgramApiController extends Controller
         ]);
     }
 
-    /** DELETE /api/programs/{program}: hapus program yang dipilih. */
+    /** DELETE /api/programs/{program}: hapus file gambar fisik di storage dan record di database. */
     public function destroy(Program $program): JsonResponse
     {
+        if ($program->image && Storage::disk('public')->exists($program->image)) {
+            Storage::disk('public')->delete($program->image);
+        }
+
         $program->delete();
 
         return response()->json(['message' => 'Program berhasil dihapus.']);

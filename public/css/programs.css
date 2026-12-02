@@ -287,6 +287,31 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #bd334
 .detail-description { margin: 14px 0 28px; color: #53647a; font-size: 16px; line-height: 1.8; white-space: pre-line; }
 code { padding: 3px 7px; border-radius: 7px; background: #eaf8f7; color: var(--sehatin-dark); font-size: .9em; }
 
+/* Week 12 (Sprint 10): Komponen upload file, thumbnail tabel, dan preview gambar detail */
+.program-media-cell { width: 112px; }
+.program-thumb-link { display: inline-block; border-radius: 13px; overflow: hidden; line-height: 0; border: 1px solid #d6e5ec; transition: transform .16s ease, box-shadow .16s ease; }
+.program-thumb-link:hover { transform: scale(1.03); box-shadow: 0 8px 18px rgb(0 119 137 / 16%); }
+.program-thumb { width: 88px; height: 62px; object-fit: cover; display: block; background: #eef7f6; }
+.program-thumb-empty { display: inline-grid; place-items: center; width: 88px; height: 62px; border-radius: 12px; border: 1px dashed #c8d7e3; background: #f8fbfc; color: var(--muted); font-size: 11px; font-weight: 600; text-align: center; padding: 4px; }
+.program-path-badge { display: inline-block; margin-top: 5px; font-size: 11.5px; }
+
+.upload-box { padding: 14px; border: 1.5px dashed #b9d2dc; border-radius: 15px; background: #f8fcfb; transition: border-color .16s ease, background .16s ease; }
+.upload-box:focus-within { border-color: var(--sehatin); background: #fff; }
+.file-input { padding: 9px; border: 1px solid #d4e2ea; border-radius: 11px; background: #fff; font-size: 14px; cursor: pointer; }
+.file-input::file-selector-button { margin-right: 12px; padding: 9px 15px; border: 0; border-radius: 9px; background: var(--sehatin); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; transition: background .16s ease; }
+.file-input::file-selector-button:hover { background: var(--sehatin-dark); }
+
+.current-image-card, .image-preview-wrap { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #d8e6ee; border-radius: 15px; background: #f6fbfa; }
+.image-preview-wrap { margin-top: 12px; margin-bottom: 0; }
+.image-preview-wrap[hidden] { display: none; }
+.current-image-thumb, .image-preview-img { width: 96px; height: 68px; border-radius: 11px; object-fit: cover; border: 1px solid #cde0e7; flex: 0 0 auto; background: #fff; }
+.current-image-meta, .image-preview-caption { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
+.current-image-meta strong, .image-preview-caption strong { color: var(--navy); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.detail-image-frame { margin-bottom: 24px; border: 1px solid #d9e6ee; border-radius: 18px; overflow: hidden; background: #f7fbfb; }
+.detail-image { display: block; width: 100%; max-height: 360px; object-fit: cover; background: #eaf4f4; }
+.detail-storage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 11px 16px; border-top: 1px solid #e1ecf2; font-size: 12.5px; color: var(--muted); }
+
 @media (max-width: 980px) {
     .header-inner { gap: 18px; }
     .primary-nav { gap: 15px; }

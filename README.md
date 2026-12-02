@@ -86,6 +86,13 @@ Seluruh task berikut ditandai selesai berdasarkan file dan riwayat perubahan yan
 | `POST` | `/api/logout` | `Bearer JWT` | Menonaktifkan (revoke) token JWT yang sedang dipakai |
 | `GET` / `POST` / `PUT` / `DELETE` | `/api/programs` | `Bearer JWT` | Operasi CRUD Program yang telah diproteksi JWT |
 
+### Week 12 — File Storage & File Upload (Sprint 10)
+
+- [x] **Task 1 — Add Image Field.** Migration [add_image_to_programs_table](./database/migrations/2026_12_02_000000_add_image_to_programs_table.php) menambahkan kolom `image` (`nullable`) pada tabel `programs`, dan model [Program](./app/Models/Program.php) mengizinkan penyimpanan path relatif gambar.
+- [x] **Task 2 — Build File Upload.** Form program pada [form.blade.php](./resources/views/programs/form.blade.php) menggunakan `enctype="multipart/form-data"` dengan input `image`, kemudian [ProgramController](./app/Http/Controllers/ProgramController.php) menyimpan file fisik ke `storage/app/public/programs` menggunakan `$request->file('image')->store('programs', 'public')`.
+- [x] **Task 3 — Add File Validation.** [StoreProgramRequest](./app/Http/Requests/StoreProgramRequest.php) dan [UpdateProgramRequest](./app/Http/Requests/UpdateProgramRequest.php) memvalidasi keberadaan file (`required` saat tambah), tipe gambar (`image`), serta ukuran maksimal `2048` KB (`max:2048`) sebelum file disimpan ke storage.
+- [x] **Task 4 — Display Uploaded Image.** Symbolic link `public/storage` diaktifkan melalui `php artisan storage:link`, dan gambar ditampilkan pada halaman daftar ([index.blade.php](./resources/views/programs/index.blade.php)), detail ([show.blade.php](./resources/views/programs/show.blade.php)), form edit, serta ruang sambutan menggunakan `asset('storage/' . $program->image)`.
+
 ## Struktur File Utama
 
 ```text

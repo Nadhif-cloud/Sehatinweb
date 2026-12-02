@@ -1103,6 +1103,17 @@ textarea {
     place-items: center;
 }
 
+/* Thumbnail gambar program pada halaman Selamat Datang */
+.program-preview-thumb {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #d5e7eb;
+    background: #eef7f6;
+}
+
 .program-preview-name {
     margin: 0;
     font-size: 14.5px;

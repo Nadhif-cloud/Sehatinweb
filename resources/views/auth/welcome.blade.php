@@ -165,7 +165,17 @@
                         @foreach ($programs->take(4) as $index => $program)
                             <div class="program-preview-item">
                                 <div class="program-preview-left">
-                                    <span class="program-index-pill">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    {{-- Tampilkan thumbnail gambar program dari storage jika tersedia. --}}
+                                    @if ($program->image)
+                                        <img
+                                            class="program-preview-thumb"
+                                            src="{{ asset('storage/' . $program->image) }}"
+                                            alt="{{ $program->nama }}"
+                                            loading="lazy"
+                                        >
+                                    @else
+                                        <span class="program-index-pill">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    @endif
                                     <div>
                                         <h3 class="program-preview-name">{{ $program->nama }}</h3>
                                         <p class="program-preview-desc">{{ $program->deskripsi }}</p>

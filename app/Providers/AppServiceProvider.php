@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Exceptions\JwtAuthenticationException;
 use App\Models\User;
 use App\Services\JwtService;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +25,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Teruskan variabel folder temporary Windows (TEMP/TMP) ke child process `php artisan serve` agar upload file berjalan lancar.
+        if ($this->app->runningInConsole()) {
+            ServeCommand::$passthroughVariables = array_values(array_unique([
+                ...ServeCommand::$passthroughVariables,
+                'TEMP',
+                'TMP',
+                'TMPDIR',
+                'USERPROFILE',
+            ]));
+        }
+
         Auth::viaRequest('jwt', function (Request $request): ?User {
             $jwtService = $this->app->make(JwtService::class);
 

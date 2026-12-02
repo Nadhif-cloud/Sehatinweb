@@ -1,0 +1,401 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "name": "Sehatin API — JWT Auth & File Upload (Week 11 - 12)",
+    "description": "Koleksi lengkap pengujian REST API Sehatin: Autentikasi JWT (Week 11 Task 1-3) serta CRUD Program & Upload Gambar ke Storage (Week 12 Task 1-4).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Week 11 - JWT Authentication",
+      "item": [
+        {
+          "name": "01. POST Login (Ambil & Simpan Token Otomatis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.access_token) {",
+                  "        pm.collectionVariables.set('jwt_token', res.access_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user@example.com\",\n    \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Klik Send pertama kali di sini. Token JWT yang didapat akan otomatis disimpan ke variabel {{jwt_token}} untuk semua request lain."
+          },
+          "response": []
+        },
+        {
+          "name": "02. GET Cek User Login (/api/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "Mengecek profil user pemilik token JWT yang sedang aktif."
+          },
+          "response": []
+        },
+        {
+          "name": "03. GET Programs - Token Valid (200 OK)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/programs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs"
+              ]
+            },
+            "description": "Mengambil daftar seluruh program kesehatan beserta path kolom image menggunakan token valid."
+          },
+          "response": []
+        },
+        {
+          "name": "04. GET Programs - Tanpa Token (401 Ditolak)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/programs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs"
+              ]
+            },
+            "description": "Uji proteksi JWT Middleware: request tanpa token ditolak 401 Unauthenticated."
+          },
+          "response": []
+        },
+        {
+          "name": "05. GET Programs - Token Palsu/Invalid (401 Ditolak)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalidtoken",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/programs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs"
+              ]
+            },
+            "description": "Uji proteksi JWT Middleware: token tidak sah ditolak 401 Token is invalid."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Week 12 - CRUD Program & Upload Gambar",
+      "item": [
+        {
+          "name": "06. POST Tambah Program + Upload Gambar (form-data)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "Pilates Pagi",
+                  "type": "text"
+                },
+                {
+                  "key": "deskripsi",
+                  "value": "Metode latihan low-impact untuk melatih postur, otot inti, dan pernapasan.",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "description": "Klik tombol Select Files di kolom Value untuk memilih foto (maks 2048 KB)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/programs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs"
+              ]
+            },
+            "description": "Week 12 File Upload via API: Buka tab Body -> form-data -> pada baris 'image' klik Select Files untuk memilih gambar dari laptop, lalu klik Send."
+          },
+          "response": []
+        },
+        {
+          "name": "07. GET Detail Program Berdasarkan ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/programs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs",
+                "1"
+              ]
+            },
+            "description": "Mengambil detail satu program (ganti angka 1 di ujung URL sesuai ID program)."
+          },
+          "response": []
+        },
+        {
+          "name": "08. PUT Edit Program Berdasarkan ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nama\": \"Program Olahraga Terpadu\",\n    \"deskripsi\": \"Deskripsi program yang telah diperbarui melalui PUT API.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/programs/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs",
+                "1"
+              ]
+            },
+            "description": "Memperbarui nama dan deskripsi program berdasarkan ID."
+          },
+          "response": []
+        },
+        {
+          "name": "09. DELETE Hapus Program Berdasarkan ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/programs/5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "programs",
+                "5"
+              ]
+            },
+            "description": "Menghapus program beserta file gambarnya di storage (ganti angka 5 di ujung URL sesuai ID yang ingin dihapus)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

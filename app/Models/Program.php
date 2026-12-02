@@ -11,8 +11,10 @@ class Program extends Model
     /** @use HasFactory<ProgramFactory> */
     use HasFactory;
 
+    // Task 01
     protected $fillable = [
         'nama',
         'deskripsi',
+        'image',
     ];
 }

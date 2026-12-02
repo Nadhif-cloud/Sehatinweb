@@ -6,12 +6,13 @@ use App\Http\Requests\StoreProgramRequest;
 use App\Http\Requests\UpdateProgramRequest;
 use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProgramController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Tampilkan daftar seluruh program beserta gambar masing-masing.
      */
     public function index(): View
     {
@@ -22,7 +23,7 @@ class ProgramController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan form tambah program baru lengkap dengan input upload gambar.
      */
     public function create(): View
     {
@@ -35,20 +36,23 @@ class ProgramController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreProgramRequest $request): RedirectResponse
     {
-        // Simpan hanya input yang sudah lolos validasi.
-        Program::create($request->validated());
+        $validated = $request->validated();
 
-        return redirect()->route('programs.index')->with('success', 'Program berhasil ditambahkan.');
+        // Ambil file dari input image lalu simpan ke storage/app/public/programs.
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $validated['image'] = $file->store('programs', 'public');
+        }
+
+        // Simpan data program beserta path gambar ke tabel programs.
+        Program::create($validated);
+
+        return redirect()->route('programs.index')->with('success', 'Program dan gambar berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
     public function show(Program $program): View
     {
         // Tampilkan detail program yang dipilih.
@@ -56,7 +60,7 @@ class ProgramController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Tampilkan form edit dengan data dan gambar program saat ini.
      */
     public function edit(Program $program): View
     {
@@ -70,22 +74,41 @@ class ProgramController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui data program; jika pengguna mengunggah gambar baru, ganti file lama di storage.
      */
     public function update(UpdateProgramRequest $request, Program $program): RedirectResponse
     {
-        // Perbarui data dengan input yang sudah lolos validasi.
-        $program->update($request->validated());
+        $validated = $request->validated();
+
+        if ($request->hasFile('image')) {
+            // Hapus file gambar lama dari storage agar tidak menyisakan file tak terpakai.
+            if ($program->image && Storage::disk('public')->exists($program->image)) {
+                Storage::disk('public')->delete($program->image);
+            }
+
+            // Simpan gambar baru ke disk public dan perbarui nilai path pada database.
+            $validated['image'] = $request->file('image')->store('programs', 'public');
+        } else {
+            // Pertahankan path gambar lama apabila pengguna tidak memilih file baru.
+            unset($validated['image']);
+        }
+
+        $program->update($validated);
 
         return redirect()->route('programs.index')->with('success', 'Program berhasil diperbarui.');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus record program dari database sekaligus membersihkan file gambar fisiknya di storage.
      */
     public function destroy(Program $program): RedirectResponse
     {
-        // Hapus program yang dipilih dari database.
+        // Hapus file fisik di storage public jika program memiliki gambar.
+        if ($program->image && Storage::disk('public')->exists($program->image)) {
+            Storage::disk('public')->delete($program->image);
+        }
+
+        // Hapus record program dari database.
         $program->delete();
 
         return redirect()->route('programs.index')->with('success', 'Program berhasil dihapus.');
