@@ -81,11 +81,17 @@
                 </li>
             </ul>
 
-            <!-- Kelola Program Button -->
-            <a href="/programs"
-                class="hidden md:inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm hover:shadow transform hover:-translate-y-0.5 transition-all">
-                Kelola Program
-            </a>
+            <!-- Auth & Action Buttons (Desktop) -->
+            <div id="nav-auth-desktop" class="hidden md:flex items-center gap-2.5">
+                <a href="/login"
+                    class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-700 hover:text-[#007789] hover:bg-teal-50/70 border border-slate-200 transition-all">
+                    Masuk
+                </a>
+                <a href="/register"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm hover:shadow transform hover:-translate-y-0.5 transition-all">
+                    Daftar Akun
+                </a>
+            </div>
 
             <!-- Mobile Hamburger Button -->
             <button id="mobile-menu-btn"
@@ -108,10 +114,14 @@
                 class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Statistik</a>
             <a href="#agenda"             class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Menu Sehat</a>
             <a href="#tentang" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Tentang</a>
-            <div class="pt-2 border-t border-slate-100">
-                <a href="/programs"
+            <div id="nav-auth-mobile" class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                <a href="/login"
+                    class="block w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-center text-sm transition-colors">
+                    Masuk
+                </a>
+                <a href="/register"
                     class="block w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2.5 rounded-xl text-center text-sm shadow-sm transition-colors">
-                    Kelola Program
+                    Daftar Akun
                 </a>
             </div>
         </div>
@@ -508,6 +518,9 @@
                     <li><a href="#statistik" class="hover:text-amber-400 transition-colors">Statistik Dampak</a></li>
                     <li><a href="#agenda" class="hover:text-amber-400 transition-colors">Rekomendasi Menu Sehat</a></li>
                     <li><a href="#tentang" class="hover:text-amber-400 transition-colors">Tentang Sehatin</a></li>
+                    <li><a href="/login" class="hover:text-amber-400 transition-colors">Masuk Akun</a></li>
+                    <li><a href="/register" class="hover:text-amber-400 transition-colors">Registrasi Baru</a></li>
+                    <li><a href="/welcome" class="hover:text-amber-400 transition-colors">Ruang Sambutan</a></li>
                     <li><a href="/programs" class="hover:text-amber-400 transition-colors">Kelola Program</a></li>
                 </ul>
             </div>

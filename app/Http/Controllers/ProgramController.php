@@ -15,6 +15,7 @@ class ProgramController extends Controller
      */
     public function index(): View
     {
+        // Ambil semua program dari database, urut berdasarkan ID.
         $programs = Program::query()->orderBy('id')->get();
 
         return view('programs.index', ['programs' => $programs]);
@@ -25,6 +26,7 @@ class ProgramController extends Controller
      */
     public function create(): View
     {
+        // Siapkan form kosong untuk menambah program baru.
         return view('programs.form', [
             'program' => new Program,
             'formTitle' => 'Tambah Program',
@@ -38,6 +40,7 @@ class ProgramController extends Controller
      */
     public function store(StoreProgramRequest $request): RedirectResponse
     {
+        // Simpan hanya input yang sudah lolos validasi.
         Program::create($request->validated());
 
         return redirect()->route('programs.index')->with('success', 'Program berhasil ditambahkan.');
@@ -48,6 +51,7 @@ class ProgramController extends Controller
      */
     public function show(Program $program): View
     {
+        // Tampilkan detail program yang dipilih.
         return view('programs.show', ['program' => $program]);
     }
 
@@ -56,6 +60,7 @@ class ProgramController extends Controller
      */
     public function edit(Program $program): View
     {
+        // Buka form dengan data program yang akan diedit.
         return view('programs.form', [
             'program' => $program,
             'formTitle' => 'Edit Program',
@@ -69,6 +74,7 @@ class ProgramController extends Controller
      */
     public function update(UpdateProgramRequest $request, Program $program): RedirectResponse
     {
+        // Perbarui data dengan input yang sudah lolos validasi.
         $program->update($request->validated());
 
         return redirect()->route('programs.index')->with('success', 'Program berhasil diperbarui.');
@@ -79,6 +85,7 @@ class ProgramController extends Controller
      */
     public function destroy(Program $program): RedirectResponse
     {
+        // Hapus program yang dipilih dari database.
         $program->delete();
 
         return redirect()->route('programs.index')->with('success', 'Program berhasil dihapus.');

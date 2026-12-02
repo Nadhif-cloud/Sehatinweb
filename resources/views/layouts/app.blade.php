@@ -13,7 +13,7 @@
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <a class="brand" href="{{ asset('sehatin.html#hero') }}" aria-label="Sehatin, kembali ke beranda">
+            <a class="brand" href="{{ route('welcome') }}" aria-label="Sehatin, kembali ke ruang sambutan">
                 <span class="brand-mark">
                     <img src="{{ asset('assets/Sehatin.svg') }}" alt="" width="24" height="24">
                 </span>
@@ -21,15 +21,27 @@
             </a>
 
             <nav class="primary-nav" aria-label="Navigasi utama">
+                <a href="{{ route('welcome') }}">Ruang Sambutan</a>
+                <a href="{{ route('programs.index') }}" class="is-active" aria-current="page">Kelola Program</a>
                 <a href="{{ asset('sehatin.html#hero') }}">Beranda</a>
-                <a href="{{ asset('sehatin.html#fitur') }}">Fitur Utama</a>
                 <a href="{{ asset('sehatin.html#kalkulator') }}">Kalkulator</a>
-                <a href="{{ asset('sehatin.html#statistik') }}">Statistik</a>
                 <a href="{{ asset('sehatin.html#agenda') }}">Menu Sehat</a>
-                <a href="{{ asset('sehatin.html#tentang') }}">Tentang</a>
             </nav>
 
-            <a class="header-action" href="{{ route('programs.index') }}" aria-current="page">Kelola Program</a>
+            <div class="header-actions-group">
+                @auth
+                    <a class="header-user-pill" href="{{ route('welcome') }}" title="{{ auth()->user()->email }}">
+                        <span class="header-user-dot"></span>
+                        <span>{{ auth()->user()->name }}</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                        @csrf
+                        <button type="submit" class="header-logout-btn">Keluar</button>
+                    </form>
+                @else
+                    <a class="header-action" href="{{ route('login') }}">Masuk</a>
+                @endauth
+            </div>
         </div>
     </header>
     <main class="container">

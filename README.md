@@ -72,6 +72,20 @@ Seluruh task berikut ditandai selesai berdasarkan file dan riwayat perubahan yan
 | `PUT` / `PATCH` | `/api/programs/{id}` | Memperbarui program |
 | `DELETE` | `/api/programs/{id}` | Menghapus program |
 
+### Week 11 — JWT Authentication & Portal Akun Pengguna (Sprint 09)
+
+- [x] **Task 1 — Implementasi JWT Login & Registrasi.** [AuthApiController](./app/Http/Controllers/Api/AuthApiController.php) menyediakan endpoint `POST /api/login` dan `POST /api/register` yang memverifikasi kredensial pengguna, membedakan kondisi user tidak ditemukan dan password salah, serta menerbitkan token JWT bertanda tangan `HS256` melalui [JwtService](./app/Services/JwtService.php).
+- [x] **Task 2 — Proteksi Endpoint Program API.** Seluruh route `/api/programs` serta `/api/me` dan `/api/logout` diamankan menggunakan [JwtMiddleware](./app/Http/Middleware/JwtMiddleware.php) (`jwt.auth`). Request tanpa header `Authorization: Bearer <token>` atau dengan token tidak valid/kedaluwarsa ditolak dengan status `401 Unauthorized`.
+- [x] **Task 3 — Pengujian Autentikasi JWT & Halaman Selamat Datang Web.** Alur login dan registrasi web melalui [AuthController](./app/Http/Controllers/AuthController.php) mengarahkan pengguna yang berhasil masuk ke **Halaman Selamat Datang (`/welcome`)** terlebih dahulu (tidak langsung ke landing page), lengkap dengan inspektor token JWT aktif serta konsol pengujian langsung skenario Task 03 (`Token Valid`, `Tanpa Token`, dan `Token Invalid`).
+
+| Method | Endpoint | Proteksi | Fungsi |
+| --- | --- | --- | --- |
+| `POST` | `/api/login` | Publik | Login dan memperoleh `access_token` JWT (`bearer`) |
+| `POST` | `/api/register` | Publik | Registrasi akun baru dan memperoleh `access_token` JWT |
+| `GET` | `/api/me` | `Bearer JWT` | Mengambil profil akun berdasarkan token aktif |
+| `POST` | `/api/logout` | `Bearer JWT` | Menonaktifkan (revoke) token JWT yang sedang dipakai |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/programs` | `Bearer JWT` | Operasi CRUD Program yang telah diproteksi JWT |
+
 ## Struktur File Utama
 
 ```text

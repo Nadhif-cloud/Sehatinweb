@@ -154,6 +154,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadProgramRecipes();
 
+  // 0. SINKRONISASI STATUS LOGIN PADA NAVBAR LANDING PAGE
+  const syncNavbarAuthState = async () => {
+    const desktopAuth = document.getElementById('nav-auth-desktop');
+    const mobileAuth = document.getElementById('nav-auth-mobile');
+    if (!desktopAuth && !mobileAuth) return;
+
+    try {
+      const res = await fetch('/auth/status', {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin',
+      });
+      if (!res.ok) return;
+
+      const authData = await res.json();
+      if (!authData.authenticated || !authData.user) return;
+
+      if (desktopAuth) {
+        desktopAuth.replaceChildren();
+
+        const welcomeLink = document.createElement('a');
+        welcomeLink.href = authData.welcome_url || '/welcome';
+        welcomeLink.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-xs bg-teal-50 text-[#007789] border border-teal-200 hover:bg-teal-100 transition-all';
+        welcomeLink.textContent = `Ruang ${authData.user.name.split(' ')[0]}`;
+
+        const manageLink = document.createElement('a');
+        manageLink.href = authData.programs_url || '/programs';
+        manageLink.className = 'inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-bold text-xs bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm transition-all';
+        manageLink.textContent = 'Kelola Program';
+
+        desktopAuth.append(welcomeLink, manageLink);
+      }
+
+      if (mobileAuth) {
+        mobileAuth.replaceChildren();
+
+        const welcomeMobile = document.createElement('a');
+        welcomeMobile.href = authData.welcome_url || '/welcome';
+        welcomeMobile.className = 'block w-full bg-teal-50 text-[#007789] font-semibold py-2.5 rounded-xl text-center text-sm border border-teal-200';
+        welcomeMobile.textContent = 'Ruang Sambutan';
+
+        const manageMobile = document.createElement('a');
+        manageMobile.href = authData.programs_url || '/programs';
+        manageMobile.className = 'block w-full bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-center text-sm';
+        manageMobile.textContent = 'Kelola Program';
+
+        mobileAuth.append(welcomeMobile, manageMobile);
+      }
+    } catch (_) {
+      // Tetap gunakan tombol Masuk & Daftar default bila dijalankan tanpa server Laravel
+    }
+  };
+
+  syncNavbarAuthState();
+
   // 1. NAVBAR SCROLL EFFECT & ACTIVE SECTION HIGHLIGHT
   const headerNav = document.getElementById('navbar-header');
   const navLinks = document.querySelectorAll('.nav-link');
