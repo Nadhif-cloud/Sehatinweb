@@ -60,13 +60,16 @@
             </a>
 
             <!-- Desktop Nav Links -->
-            <ul class="hidden md:flex list-none gap-7 items-center">
+            <ul class="hidden md:flex list-none gap-6 items-center">
                 <li><a href="#hero"
                         class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors active text-[#007789] font-bold">Beranda</a>
                 </li>
                 <li><a href="#fitur"
                         class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Fitur
                         Utama</a></li>
+                <li><a href="#program-api"
+                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Program
+                        API</a></li>
                 <li><a href="#kalkulator"
                         class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Kalkulator</a>
                 </li>
@@ -108,6 +111,7 @@
             class="hidden md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-4 space-y-3">
             <a href="#hero" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Beranda</a>
             <a href="#fitur" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Fitur Utama</a>
+            <a href="#program-api" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Program API</a>
             <a href="#kalkulator"
                 class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Kalkulator</a>
             <a href="#statistik"
@@ -295,6 +299,183 @@
                                 sehat lezat, ramah kantong mahasiswa, serta mudah disiapkan sehari-hari.</p>
                         </div>
                     </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Program API (Week 13) -->
+        <section id="program-api" class="py-20 bg-slate-50 border-t border-slate-200/80">
+            <div class="max-w-[1200px] mx-auto px-6 space-y-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="max-w-[680px] space-y-3">
+                        <span
+                            class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
+                            Integrasi REST API Laravel &middot; Week 13
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                            Katalog &amp; Kelola Program via Fetch API
+                        </h2>
+                        <p class="text-base text-slate-500 leading-relaxed">
+                            Data program di bawah ini diambil langsung dari endpoint terproteksi <code>/api/programs</code> menggunakan <strong>Fetch API</strong>, <strong>Bearer JWT</strong>, dan dukungan lintas origin (<strong>CORS</strong>).
+                        </p>
+                    </div>
+
+                    <!-- Task 1: Info alamat asal frontend dan server API -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5 lg:min-w-[390px]">
+                        <div class="flex items-center justify-between gap-3 text-xs">
+                            <span class="text-slate-500 font-medium">Origin Frontend: <strong id="api-origin-label" class="text-slate-800">-</strong></span>
+                            <span id="api-auth-badge"
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                Belum Login API
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="api-base-url-input" type="url" readonly
+                                class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs text-slate-600 font-mono focus:outline-none"
+                                aria-label="Base URL API Laravel">
+                            <button id="api-base-url-apply" type="button"
+                                class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
+                                Hubungkan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form login untuk dapat token JWT -->
+                <div id="api-login-panel"
+                    class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                    <div class="grid md:grid-cols-12 gap-6 items-center">
+                        <div class="md:col-span-5 space-y-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 uppercase tracking-wider">
+                                JWT Bearer Auth
+                            </span>
+                            <h3 class="text-xl font-extrabold text-slate-900">Masuk API untuk Mengakses Program</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Endpoint <code>/api/programs</code> dilindungi JWT Middleware. Masuk menggunakan akun Sehatin untuk mendapatkan token dan membuka fitur CRUD penuh di frontend.
+                            </p>
+                            <button id="api-demo-fill-btn" type="button"
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#007789] hover:underline pt-1">
+                                Isi Akun Demo (user@example.com)
+                            </button>
+                        </div>
+
+                        <form id="api-login-form" class="md:col-span-7 grid sm:grid-cols-2 gap-3 items-end">
+                            <div>
+                                <label for="api-login-email" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                                <input id="api-login-email" type="email" required placeholder="user@example.com"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
+                            </div>
+                            <div>
+                                <label for="api-login-password" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                                <input id="api-login-password" type="password" required placeholder="password"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
+                            </div>
+                            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <p id="api-login-feedback" class="text-xs text-slate-500" role="status"></p>
+                                <button type="submit" id="api-login-submit"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#007789] hover:bg-[#005a69] text-white font-bold text-xs shadow-sm transition-all cursor-pointer">
+                                    Login &amp; Ambil Data Program
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Task 2 & 3: Area tampil dan kelola data program -->
+                <div id="api-crud-workspace" class="hidden space-y-6">
+                    <!-- Action Bar -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#007789] font-extrabold text-sm flex items-center justify-center border border-teal-200">
+                                API
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">Terhubung sebagai <span id="api-user-name" class="text-[#007789]">User</span></p>
+                                <p id="api-crud-status" class="text-xs text-slate-500" role="status" aria-live="polite">Memuat data program...</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button id="api-refresh-btn" type="button"
+                                class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+                                Muat Ulang (GET)
+                            </button>
+                            <button id="api-open-create-btn" type="button"
+                                class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                                + Tambah Program (POST)
+                            </button>
+                            <button id="api-logout-btn" type="button"
+                                class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors cursor-pointer">
+                                Logout API
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Task 3: Form tambah dan ubah program -->
+                    <div id="api-form-panel" class="hidden bg-white border border-teal-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                            <div>
+                                <p id="api-form-method-tag" class="text-[11px] font-bold uppercase tracking-wider text-[#007789]">POST /api/programs</p>
+                                <h3 id="api-form-title" class="text-lg font-extrabold text-slate-900">Tambah Program Baru</h3>
+                            </div>
+                            <button id="api-form-cancel-btn" type="button"
+                                class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                Tutup
+                            </button>
+                        </div>
+
+                        <form id="api-program-form" class="space-y-4">
+                            <input type="hidden" id="api-program-id" value="">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="api-program-nama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Program (Wajib, maks. 100 karakter)</label>
+                                    <input id="api-program-nama" type="text" maxlength="100" required placeholder="Contoh: Program Senam Pagi"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
+                                </div>
+                                <div>
+                                    <label for="api-program-image" class="block text-xs font-semibold text-slate-600 mb-1">Gambar Program (Opsional, maks. 2048 KB)</label>
+                                    <input id="api-program-image" type="file" accept="image/*"
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="api-program-deskripsi" class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Program (Wajib)</label>
+                                <textarea id="api-program-deskripsi" rows="3" required placeholder="Jelaskan manfaat dan aktivitas program kesehatan ini..."
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white"></textarea>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <p id="api-form-feedback" class="text-xs text-slate-500" role="alert"></p>
+                                <button type="submit" id="api-form-submit-btn"
+                                    class="px-6 py-2.5 rounded-xl bg-[#007789] hover:bg-[#005a69] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                                    Simpan Program
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Task 2: Tempat menampilkan kartu program dari API -->
+                    <div id="api-program-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+
+            <!-- Task 3: Popup untuk lihat detail satu program -->
+            <div id="api-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+                    <div id="api-detail-image-wrap" class="hidden h-56 bg-slate-100">
+                        <img id="api-detail-image" src="" alt="" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <span id="api-detail-id" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#007789]">ID #1</span>
+                            <button id="api-detail-close" type="button"
+                                class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                                Tutup
+                            </button>
+                        </div>
+                        <h3 id="api-detail-nama" class="text-xl font-extrabold text-slate-900">-</h3>
+                        <p id="api-detail-deskripsi" class="text-sm text-slate-600 leading-relaxed">-</p>
+                        <p id="api-detail-path" class="text-[11px] font-mono text-slate-400"></p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -513,6 +694,7 @@
                 <ul class="space-y-2 text-xs">
                     <li><a href="#hero" class="hover:text-amber-400 transition-colors">Beranda</a></li>
                     <li><a href="#fitur" class="hover:text-amber-400 transition-colors">Fitur Utama</a></li>
+                    <li><a href="#program-api" class="hover:text-amber-400 transition-colors">Program API</a></li>
                     <li><a href="#kalkulator" class="hover:text-amber-400 transition-colors">Kalkulator BMI &amp;
                             Kalori</a></li>
                     <li><a href="#statistik" class="hover:text-amber-400 transition-colors">Statistik Dampak</a></li>

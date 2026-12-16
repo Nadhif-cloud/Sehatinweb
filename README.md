@@ -93,6 +93,26 @@ Seluruh task berikut ditandai selesai berdasarkan file dan riwayat perubahan yan
 - [x] **Task 3 — Add File Validation.** [StoreProgramRequest](./app/Http/Requests/StoreProgramRequest.php) dan [UpdateProgramRequest](./app/Http/Requests/UpdateProgramRequest.php) memvalidasi keberadaan file (`required` saat tambah), tipe gambar (`image`), serta ukuran maksimal `2048` KB (`max:2048`) sebelum file disimpan ke storage.
 - [x] **Task 4 — Display Uploaded Image.** Symbolic link `public/storage` diaktifkan melalui `php artisan storage:link`, dan gambar ditampilkan pada halaman daftar ([index.blade.php](./resources/views/programs/index.blade.php)), detail ([show.blade.php](./resources/views/programs/show.blade.php)), form edit, serta ruang sambutan menggunakan `asset('storage/' . $program->image)`.
 
+### Week 13 — CORS & API Integration (Sprint 11)
+
+- [x] **Task 1 — Configure CORS.** [config/cors.php](./config/cors.php) mengonfigurasi `paths`, `allowed_methods`, `allowed_headers`, dan `allowed_origins` (termasuk `http://localhost:3000`, `http://127.0.0.1:3000`, `http://localhost:5173`, dan `http://localhost:8000`) sehingga frontend lintas origin dapat berkomunikasi dengan REST API Laravel tanpa CORS error.
+- [x] **Task 2 — Consume Program API.** Bagian **Katalog & Kelola Program via Fetch API** (`#program-api`) pada [public/sehatin.html](./public/sehatin.html) dan [public/script.js](./public/script.js) menggunakan `fetch()` ke `GET /api/programs` dengan header `Authorization: Bearer <token>`, membaca JSON response, lalu merender kartu program secara dinamis lewat `renderProgramList(data.data)`.
+- [x] **Task 3 — Connect CRUD to Frontend.** UI frontend pada [public/sehatin.html](./public/sehatin.html) terhubung penuh ke REST API untuk operasi **Login JWT** (`POST /api/login`), **Create** (`POST /api/programs` dengan JSON atau `FormData`), **Read Detail** (`GET /api/programs/{id}`), **Update** (`PUT /api/programs/{id}`), **Delete** (`DELETE /api/programs/{id}`), dan **Logout** (`POST /api/logout`) beserta penanganan pesan sukses dan error.
+
+#### Cara Uji Lintas Origin (Cross-Origin CORS Demo)
+
+Jalankan backend Laravel di port `8000` dan frontend statis Sehatin di port `3000` pada dua terminal terpisah:
+
+```sh
+# Terminal 1 — Backend Laravel API (http://localhost:8000)
+php artisan serve --host=localhost --port=8000
+
+# Terminal 2 — Frontend Sehatin (http://localhost:3000)
+php -S localhost:3000 -t public
+```
+
+Buka `http://localhost:3000/sehatin.html` pada browser, menuju section **Program API**, lalu lakukan login dan operasi CRUD penuh untuk membuktikan integrasi CORS + JWT + REST API.
+
 ## Struktur File Utama
 
 ```text
