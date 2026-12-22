@@ -16,6 +16,7 @@ class UserSeeder extends Seeder
             ['email' => 'user@example.com'],
             [
                 'name' => 'User Sehatin',
+                'role' => 'user',
                 'password' => 'password',
             ],
         );
@@ -24,6 +25,7 @@ class UserSeeder extends Seeder
             ['email' => 'admin@sehatin.id'],
             [
                 'name' => 'Admin Sehatin',
+                'role' => 'admin',
                 'password' => 'password',
             ],
         );

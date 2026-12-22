@@ -1,417 +1,416 @@
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Selamat Datang, {{ $user->name }} — Sehatin</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/Sehatin.svg') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-</head>
-<body class="portal-body">
-    @php
-        $hour = (int) now()->format('H');
-        $greeting = match (true) {
-            $hour >= 4 && $hour < 11 => 'Selamat Pagi',
-            $hour >= 11 && $hour < 15 => 'Selamat Siang',
-            $hour >= 15 && $hour < 19 => 'Selamat Sore',
-            default => 'Selamat Malam',
-        };
-        $initials = collect(explode(' ', trim($user->name)))
-            ->filter()
-            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
-            ->take(2)
-            ->implode('');
-        $tokenParts = explode('.', $jwtToken);
-    @endphp
+@extends('layouts.dashboard')
 
-    <!-- Top Portal Bar -->
-    <header class="portal-topbar">
-        <div class="portal-topbar-inner">
-            <a class="brand-lockup" href="{{ route('welcome') }}">
-                <span class="brand-emblem">
-                    <img src="{{ asset('assets/Sehatin.svg') }}" alt="Logo Sehatin">
-                </span>
-                <span class="brand-wordmark" style="color: var(--sh-ink);">Sehatin</span>
-            </a>
+@section('title', 'Selamat Datang — Ruang Kesehatan Sehatin')
 
-            <nav class="portal-nav" aria-label="Navigasi Ruang Member">
-                <a class="portal-nav-link is-current" href="{{ route('welcome') }}" aria-current="page">Ruang Sambutan</a>
-                <a class="portal-nav-link" href="{{ route('programs.index') }}">Kelola Program</a>
-                <a class="portal-nav-link" href="{{ asset('sehatin.html') }}">Beranda Utama</a>
-                <a class="portal-nav-link" href="{{ asset('sehatin.html#kalkulator') }}">Kalkulator BMI</a>
-            </nav>
+@php
+    $hour = (int) now()->format('G');
+    $greeting = match (true) {
+        $hour >= 4 && $hour < 11 => 'Selamat Pagi',
+        $hour >= 11 && $hour < 15 => 'Selamat Siang',
+        $hour >= 15 && $hour < 18 => 'Selamat Sore',
+        default => 'Selamat Malam',
+    };
+    $waterPct = min(100, (int) round(($waterLog->glasses / max(1, $waterLog->target_glasses)) * 100));
+    $nextVariant = ($smartPlan['variant'] + 1) % 4;
+@endphp
 
-            <div class="portal-user-cluster">
-                <div class="user-chip" title="{{ $user->email }}">
-                    <span class="user-avatar">{{ $initials ?: 'SH' }}</span>
-                    <span class="user-chip-name">{{ $user->name }}</span>
-                </div>
-
-                <form method="POST" action="{{ route('logout') }}" id="logout-form">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                            <polyline points="16 17 21 12 16 7"/>
-                            <line x1="21" y1="12" x2="9" y2="12"/>
-                        </svg>
-                        Keluar
-                    </button>
-                </form>
-            </div>
+@section('content')
+    @if (session('auth_success'))
+        <div class="dash-alert dash-alert--success reveal-up" role="status">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span>{{ session('auth_success') }}</span>
         </div>
-    </header>
+    @endif
 
-    <main class="portal-main">
-        @if (session('auth_success'))
-            <div class="notice-banner notice-banner--success" role="status" style="margin-bottom: 0;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
-                </svg>
-                <span>{{ session('auth_success') }}</span>
-            </div>
-        @endif
-
-        <!-- 1. Editorial Welcome Hero -->
-        <section class="welcome-hero-panel" aria-labelledby="welcome-heading">
-            <div class="welcome-hero-copy">
-                <span class="welcome-status-pill">
-                    <span class="pulse-dot"></span>
-                    TERAUTENTIKASI &middot; JWT BEARER TOKEN AKTIF
+    <!-- Luminous Welcome Hero -->
+    <section class="glass-card glass-card--dark welcome-hero reveal-up">
+        <div class="welcome-hero-grid">
+            <div>
+                <span class="dash-eyebrow dash-eyebrow--light">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #5eead4; display: inline-block;"></span>
+                    {{ $user->isAdmin() ? 'RUANG ADMIN · SEHATIN' : 'HALAMAN SELAMAT DATANG · SEHATIN' }}
                 </span>
-
-                <h1 id="welcome-heading" class="welcome-display-title">
-                    {{ $greeting }}, {{ $user->name }}.
-                    <span class="serif-accent">Selamat datang di ruang kendali personal Sehatin Anda.</span>
-                </h1>
-
-                <p class="welcome-description">
-                    Akun Anda berhasil diverifikasi. Dari halaman sambutan ini, Anda bebas memilih apakah ingin langsung mengelola data program kesehatan, menguji keamanan endpoint REST API dengan token JWT aktif, atau melanjutkan ke halaman utama Sehatin.
+                <h1>{{ $greeting }}, <em>{{ $user->name }}</em></h1>
+                <p class="welcome-hero-lead">
+                    Semua analisis kesehatan Anda saling terhubung dalam satu ruang cerdas. Rencana makan, target kalori, hidrasi harian, dan latihan {{ $todayDayName }} ini sudah disesuaikan dengan kondisi tubuh Anda.
                 </p>
 
-                <div class="welcome-cta-group">
-                    <a class="btn-portal-amber" href="{{ route('programs.index') }}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="3" width="7" height="7" rx="1"/>
-                            <rect x="14" y="3" width="7" height="7" rx="1"/>
-                            <rect x="14" y="14" width="7" height="7" rx="1"/>
-                            <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <div class="welcome-hero-actions">
+                    <a class="btn-glass btn-glass--amber" href="{{ route('dashboard.bmi') }}">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
                         </svg>
-                        Buka Kelola Program
+                        Cek BMI Sekarang
                     </a>
-
-                    <a class="btn-portal-glass" href="{{ asset('sehatin.html') }}">
-                        <span>Lanjut ke Beranda Utama</span>
+                    <a class="btn-glass btn-glass--translucent" href="{{ route('dashboard.calorie') }}">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                         </svg>
+                        Hitung Kalori Harian
                     </a>
+                    @if ($smartPlan['recommended_exercise'])
+                        <a class="btn-glass btn-glass--translucent" href="{{ route('dashboard.exercises.show', $smartPlan['recommended_exercise']) }}">
+                            Mulai Sesi Timer
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Member Identity & Token Telemetry Pass -->
-            <aside class="identity-pass-card" aria-label="Ringkasan identitas sesi">
-                <div class="pass-header">
-                    <span class="pass-label">SEHATIN MEMBER PASS</span>
-                    <span class="pass-id">#SH-{{ str_pad((string) $user->id, 4, '0', STR_PAD_LEFT) }}</span>
+            <div class="hero-telemetry-grid">
+                <div class="hero-stat-tile">
+                    <span class="hero-stat-label">BMI Terakhir</span>
+                    <span class="hero-stat-value">{{ $latestBmi ? number_format($latestBmi->bmi_value, 1) : '—' }}</span>
+                    <span class="hero-stat-sub">{{ $latestBmi ? $latestBmi->category : 'Belum ada catatan' }}</span>
                 </div>
 
-                <div class="pass-rows">
-                    <div class="pass-row">
-                        <span class="pass-row-key">Nama Akun</span>
-                        <span class="pass-row-val">{{ $user->name }}</span>
-                    </div>
-                    <div class="pass-row">
-                        <span class="pass-row-key">Email Terdaftar</span>
-                        <span class="pass-row-val">{{ $user->email }}</span>
-                    </div>
-                    <div class="pass-row">
-                        <span class="pass-row-key">Skema Token API</span>
-                        <span class="pass-row-val mono">Bearer &middot; HS256</span>
-                    </div>
-                    <div class="pass-row">
-                        <span class="pass-row-key">Sisa Waktu Token</span>
-                        <span class="pass-row-val mono" id="jwt-ttl-countdown" data-exp="{{ $jwtPayload['exp'] ?? (time() + $jwtTtl) }}">60m 00s</span>
-                    </div>
-                    <div class="pass-row">
-                        <span class="pass-row-key">Program Tersimpan</span>
-                        <span class="pass-row-val">{{ $programs->count() }} Program Aktif</span>
-                    </div>
+                <div class="hero-stat-tile">
+                    <span class="hero-stat-label">Target Kalori</span>
+                    <span class="hero-stat-value">{{ number_format($smartPlan['strategy']['target_calories'], 0, ',', '.') }}</span>
+                    <span class="hero-stat-sub">{{ $smartPlan['strategy']['badge'] }}</span>
                 </div>
-            </aside>
-        </section>
 
-        <!-- 2. Asymmetric Bento Workspace: Active Programs + Ecosystem Shortcuts -->
-        <section class="portal-bento-grid" aria-label="Ringkasan program dan pintasan fitur">
-            <div class="bento-card">
-                <div class="bento-head">
+                <div class="hero-stat-tile hero-stat-tile--wide">
                     <div>
-                        <p class="bento-kicker">DATABASE KATALOG</p>
-                        <h2 class="bento-title">Program Kesehatan Aktif</h2>
+                        <span class="hero-stat-label">Konsistensi &amp; Favorit</span>
+                        <span class="hero-stat-value" style="font-size: 1.32rem;">
+                            {{ $smartPlan['streak_days'] }} Hari Streak &middot; {{ $favoriteCount }} Favorit
+                        </span>
+                        <span class="hero-stat-sub">{{ $smartPlan['completed_sessions'] }} total sesi latihan selesai dicatat</span>
                     </div>
-                    <span class="bento-badge">{{ $programs->count() }} Terdaftar</span>
+                    <a class="btn-glass btn-glass--white btn-glass--sm" href="{{ route('dashboard.favorites') }}">Favorit</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SMART DAILY PLAN + INTERACTIVE HYDRATION WIDGET -->
+    <section class="smart-plan-grid reveal-up" aria-label="Rencana Harian Pintar dan Hidrasi">
+        <!-- Smart Personal Meal & Workout Plan -->
+        <div class="glass-card smart-plan-card">
+            <div class="smart-plan-top">
+                <div>
+                    <span class="dash-eyebrow" style="margin-bottom: 6px;">REKOMENDASI PINTAR OTOMATIS</span>
+                    <h2 style="margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.025em;">
+                        Smart Daily Plan: {{ $smartPlan['strategy']['label'] }}
+                    </h2>
+                    <p style="margin: 4px 0 0; font-size: 0.84rem; color: var(--ink-soft);">
+                        {{ $smartPlan['strategy']['focus_note'] }}
+                    </p>
                 </div>
 
-                @if ($programs->isEmpty())
-                    <p style="color: var(--sh-slate); font-size: 14px; margin: 0;">
-                        Belum ada program kesehatan yang tersimpan di database. Mulai tambahkan program pertama Anda sekarang.
-                    </p>
-                @else
-                    <div class="program-preview-list">
-                        @foreach ($programs->take(4) as $index => $program)
-                            <div class="program-preview-item">
-                                <div class="program-preview-left">
-                                    {{-- Tampilkan thumbnail gambar program dari storage jika tersedia. --}}
-                                    @if ($program->image)
-                                        <img
-                                            class="program-preview-thumb"
-                                            src="{{ asset('storage/' . $program->image) }}"
-                                            alt="{{ $program->nama }}"
-                                            loading="lazy"
-                                        >
-                                    @else
-                                        <span class="program-index-pill">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                                    @endif
-                                    <div>
-                                        <h3 class="program-preview-name">{{ $program->nama }}</h3>
-                                        <p class="program-preview-desc">{{ $program->deskripsi }}</p>
+                <div class="goal-switcher" role="tablist" aria-label="Pilih target kalori harian">
+                    <a class="goal-tab {{ $smartPlan['goal'] === 'defisit' ? 'is-active' : '' }}" href="{{ route('welcome', ['goal' => 'defisit', 'variant' => $smartPlan['variant']]) }}">Defisit</a>
+                    <a class="goal-tab {{ $smartPlan['goal'] === 'maintain' ? 'is-active' : '' }}" href="{{ route('welcome', ['goal' => 'maintain', 'variant' => $smartPlan['variant']]) }}">Seimbang</a>
+                    <a class="goal-tab {{ $smartPlan['goal'] === 'surplus' ? 'is-active' : '' }}" href="{{ route('welcome', ['goal' => 'surplus', 'variant' => $smartPlan['variant']]) }}">Surplus</a>
+                </div>
+            </div>
+
+            <div class="smart-meals-grid">
+                @foreach ($smartPlan['meals'] as $meal)
+                    <a class="smart-meal-tile" href="{{ route('dashboard.recipes.show', $meal) }}">
+                        <img class="smart-meal-thumb" src="{{ asset($meal->image_url) }}" alt="{{ $meal->name }}" loading="lazy" decoding="async">
+                        <div style="min-width: 0;">
+                            <div class="smart-meal-slot">{{ $meal->category }}</div>
+                            <div class="smart-meal-name">{{ $meal->name }}</div>
+                            <div class="smart-meal-meta">{{ $meal->calories }} kkal &middot; P {{ $meal->protein_g }}g &middot; {{ $meal->prep_time_minutes }} mnt</div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="smart-summary-strip">
+                <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                    <div>
+                        <span style="display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted);">Total Menu Hari Ini</span>
+                        <strong style="font-size: 1rem; color: var(--petrol-deep);">
+                            {{ number_format($smartPlan['totals']['calories'], 0, ',', '.') }} / {{ number_format($smartPlan['strategy']['target_calories'], 0, ',', '.') }} kkal
+                        </strong>
+                    </div>
+                    <span class="pill pill--emerald">Protein {{ $smartPlan['totals']['protein_g'] }}g</span>
+                    <span class="pill pill--teal">Karbo {{ $smartPlan['totals']['carbs_g'] }}g</span>
+                    <span class="pill pill--amber">Lemak {{ $smartPlan['totals']['fat_g'] }}g</span>
+                </div>
+
+                <a class="btn-glass btn-glass--ghost btn-glass--sm" href="{{ route('welcome', ['goal' => $smartPlan['goal'], 'variant' => $nextVariant]) }}">
+                    Acak Variasi Menu &#x21bb;
+                </a>
+            </div>
+        </div>
+
+        <!-- Interactive Daily Water Hydration Tracker + Workout Streak -->
+        <div class="glass-card hydration-card">
+            <div>
+                <div class="section-head" style="margin-bottom: 10px;">
+                    <h2>Hidrasi Hari Ini</h2>
+                    <span class="pill {{ $waterLog->glasses >= $waterLog->target_glasses ? 'pill--emerald' : 'pill--sky' }}" id="water-status-pill">
+                        {{ $waterLog->glasses >= $waterLog->target_glasses ? 'Target Tercapai' : 'Aktif' }}
+                    </span>
+                </div>
+
+                <div class="hydration-stage">
+                    <div class="water-beaker" aria-hidden="true">
+                        <div class="water-fill" id="water-fill" style="height: {{ $waterPct }}%;">
+                            <div class="water-wave"></div>
+                        </div>
+                        <div class="water-pct-tag" id="water-pct-label">{{ $waterPct }}%</div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 1.95rem; font-weight: 800; color: var(--petrol-deep); line-height: 1.05; font-variant-numeric: tabular-nums;">
+                            <span id="water-glasses-val">{{ $waterLog->glasses }}</span><span style="font-size: 1.05rem; color: var(--ink-muted);"> / {{ $waterLog->target_glasses }}</span>
+                        </div>
+                        <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-top: 4px;">
+                            Gelas (<span id="water-ml-val">{{ number_format($waterLog->glasses * 250, 0, ',', '.') }}</span> ml)
+                        </div>
+                        <p id="water-feedback" style="margin: 8px 0 0; font-size: 0.77rem; line-height: 1.45; color: var(--ink-soft);">
+                            {{ $waterLog->glasses >= $waterLog->target_glasses ? 'Target hidrasi harian tercapai! Tubuh tetap segar.' : 'Klik tombol di bawah setiap kali Anda minum segelas air (250 ml).' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="water-controls">
+                <button type="button" class="btn-glass btn-glass--ghost" id="water-minus-btn" style="padding: 11px 0;" aria-label="Kurangi 1 gelas air">&minus;</button>
+                <button type="button" class="btn-glass btn-glass--primary" id="water-plus-btn">+ Tambah 1 Gelas Air</button>
+            </div>
+
+            <div class="streak-banner">
+                <div>
+                    <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #92400e;">Konsistensi Latihan</div>
+                    <div style="font-size: 1rem; font-weight: 800; color: var(--ink); margin-top: 2px;">
+                        {{ $smartPlan['streak_days'] }} Hari Berturut-Turut
+                    </div>
+                </div>
+                @if ($smartPlan['recommended_exercise'])
+                    <a class="btn-glass btn-glass--amber btn-glass--sm" href="{{ route('dashboard.exercises.show', $smartPlan['recommended_exercise']) }}">
+                        Mulai Timer
+                    </a>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 Quick Feature Cards -->
+    <section class="quick-features-grid" aria-label="Pintasan fitur utama Sehatin">
+        <a class="glass-card glass-card--interactive quick-feature-card reveal-up" style="animation-delay: 0.05s;" href="{{ route('dashboard.bmi') }}">
+            <div class="qf-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+                </svg>
+            </div>
+            <h3 class="qf-title">Indeks Massa Tubuh</h3>
+            <p class="qf-desc">Ukur proporsi berat &amp; tinggi badan lengkap dengan grafik tren perkembangan BMI.</p>
+            <span class="qf-link">Buka Kalkulator &rarr;</span>
+        </a>
+
+        <a class="glass-card glass-card--interactive quick-feature-card reveal-up" style="animation-delay: 0.1s;" href="{{ route('dashboard.calorie') }}">
+            <div class="qf-icon qf-icon--amber">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                </svg>
+            </div>
+            <h3 class="qf-title">Kebutuhan Kalori</h3>
+            <p class="qf-desc">Hitung BMR &amp; TDEE akurat dengan formula Mifflin-St Jeor sesuai tingkat aktivitas harian.</p>
+            <span class="qf-link">Hitung Kalori &rarr;</span>
+        </a>
+
+        <a class="glass-card glass-card--interactive quick-feature-card reveal-up" style="animation-delay: 0.15s;" href="{{ route('dashboard.exercises') }}">
+            <div class="qf-icon qf-icon--sky">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+                </svg>
+            </div>
+            <h3 class="qf-title">Program Latihan</h3>
+            <p class="qf-desc">Ikuti jadwal 7 hari lengkap dengan Live Timer interaktif dan pencatatan streak harian.</p>
+            <span class="qf-link">Lihat Jadwal &rarr;</span>
+        </a>
+
+        <a class="glass-card glass-card--interactive quick-feature-card reveal-up" style="animation-delay: 0.2s;" href="{{ route('dashboard.recipes') }}">
+            <div class="qf-icon qf-icon--emerald">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+            </div>
+            <h3 class="qf-title">Resep Sehat</h3>
+            <p class="qf-desc">Jelajahi menu sehat bertanda kecocokan kalori personal lengkap dengan makronutrisi.</p>
+            <span class="qf-link">Jelajahi Resep &rarr;</span>
+        </a>
+    </section>
+
+    <!-- Main 2-Column Content: Today's Workouts + Recent Activities -->
+    <div class="home-split-grid">
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <section class="glass-card section-card reveal-up" style="animation-delay: 0.22s;">
+                <div class="section-head">
+                    <h2>Rekomendasi Latihan · {{ $todayDayName }}</h2>
+                    <a href="{{ route('dashboard.exercises') }}">Lihat Jadwal 7 Hari &rarr;</a>
+                </div>
+
+                @if ($todayExercises->isNotEmpty())
+                    <div class="mini-workout-grid">
+                        @foreach ($todayExercises as $exercise)
+                            <a class="mini-workout-card" href="{{ route('dashboard.exercises.show', $exercise) }}">
+                                <div class="mini-workout-thumb">
+                                    <img src="{{ asset($exercise->image_url) }}" alt="{{ $exercise->name }}" loading="lazy" decoding="async">
+                                    <div class="media-card-overlay"></div>
+                                    <div class="media-card-badges">
+                                        <span class="pill pill--dark">{{ $exercise->category }}</span>
                                     </div>
                                 </div>
-                                <a class="program-preview-link" href="{{ route('programs.show', $program) }}">Detail</a>
-                            </div>
+                                <div class="mini-workout-body">
+                                    <h3 class="mini-workout-title">{{ $exercise->name }}</h3>
+                                    <div class="mini-workout-meta">
+                                        {{ $exercise->duration_minutes }} menit &middot; {{ $exercise->sets }} &middot; ~{{ $exercise->calories_burned }} kkal
+                                    </div>
+                                </div>
+                            </a>
                         @endforeach
                     </div>
+                @else
+                    <p class="dash-subtitle">Hari ini adalah jadwal pemulihan aktif. Nikmati waktu istirahat Anda!</p>
                 @endif
+            </section>
 
-                <div class="bento-footer-actions">
-                    <a class="text-action-link" href="{{ route('programs.create') }}">+ Tambah Program Baru</a>
-                    <a class="text-action-link" href="{{ route('programs.index') }}">Lihat Seluruh Tabel CRUD &rarr;</a>
+            <!-- Active Health Programs Strip -->
+            <section class="glass-card section-card reveal-up" style="animation-delay: 0.26s;">
+                <div class="section-head">
+                    <h2>Program Kesehatan Unggulan</h2>
+                    @if ($user->isAdmin())
+                        <a href="{{ route('programs.index') }}">Kelola Program &rarr;</a>
+                    @else
+                        <a href="{{ route('dashboard.exercises') }}">Mulai Program &rarr;</a>
+                    @endif
                 </div>
+                <p style="margin: 0; font-size: 0.86rem; color: var(--ink-soft);">
+                    Koleksi program unggulan dalam ekosistem Sehatin untuk mendampingi gaya hidup sehat Anda.
+                </p>
+                <div class="program-pills-row">
+                    @forelse ($programs as $program)
+                        @if ($user->isAdmin())
+                            <a class="program-mini-chip" href="{{ route('programs.show', $program) }}">
+                                <span class="program-mini-chip-dot"></span>
+                                <span>{{ $program->nama }}</span>
+                            </a>
+                        @else
+                            <span class="program-mini-chip">
+                                <span class="program-mini-chip-dot"></span>
+                                <span>{{ $program->nama }}</span>
+                            </span>
+                        @endif
+                    @empty
+                        <span style="font-size: 0.85rem; color: var(--ink-muted);">Belum ada program ditambahkan.</span>
+                    @endforelse
+                </div>
+            </section>
+        </div>
+
+        <!-- Aktivitas Terbaru -->
+        <section class="glass-card section-card reveal-up" style="animation-delay: 0.28s;">
+            <div class="section-head">
+                <h2>Aktivitas Terbaru</h2>
+                <a href="{{ route('dashboard.favorites') }}">Semua Favorit &rarr;</a>
             </div>
 
-            <div class="bento-card">
-                <div class="bento-head">
-                    <div>
-                        <p class="bento-kicker">NAVIGASI CEPAT</p>
-                        <h2 class="bento-title">Jelajahi Fitur Sehatin</h2>
-                    </div>
+            @if ($recentActivities->isEmpty())
+                <div class="dash-empty" style="padding: 28px 12px;">
+                    <h3>Belum ada aktivitas tercatat</h3>
+                    <p>Mulai dengan menghitung BMI, kalori harian, atau menyelesaikan sesi latihan Anda.</p>
+                    <a class="btn-glass btn-glass--primary btn-glass--sm" href="{{ route('dashboard.bmi') }}">Mulai Hitung BMI</a>
                 </div>
-
-                <div class="destination-stack">
-                    <a class="destination-card" href="{{ asset('sehatin.html#kalkulator') }}">
-                        <span class="destination-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="4" y="2" width="16" height="20" rx="2"/>
-                                <line x1="8" y1="6" x2="16" y2="6"/>
-                                <line x1="16" y1="14" x2="16" y2="18"/>
-                                <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <h3 class="destination-title">Kalkulator BMI &amp; Kalori Harian</h3>
-                            <p class="destination-sub">Hitung skor Indeks Massa Tubuh dan estimasi TDEE harian Anda.</p>
-                        </div>
-                    </a>
-
-                    <a class="destination-card" href="{{ asset('sehatin.html#agenda') }}">
-                        <span class="destination-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
-                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
-                                <line x1="6" y1="1" x2="6" y2="4"/>
-                                <line x1="10" y1="1" x2="10" y2="4"/>
-                                <line x1="14" y1="1" x2="14" y2="4"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <h3 class="destination-title">Rekomendasi Menu Sehat</h3>
-                            <p class="destination-sub">Temukan inspirasi menu bernutrisi lengkap dengan takaran kalori.</p>
-                        </div>
-                    </a>
-
-                    <a class="destination-card" href="{{ route('programs.create') }}">
-                        <span class="destination-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <line x1="12" y1="5" x2="12" y2="19"/>
-                                <line x1="5" y1="12" x2="19" y2="12"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <h3 class="destination-title">Buat Program Kesehatan Baru</h3>
-                            <p class="destination-sub">Tambahkan program baru langsung ke tabel database Sehatin.</p>
-                        </div>
-                    </a>
+            @else
+                <div class="activity-list">
+                    @foreach ($recentActivities as $item)
+                        <a class="activity-item" href="{{ $item['url'] }}">
+                            <span class="activity-dot {{ $item['type'] === 'calorie' ? 'activity-dot--calorie' : ($item['type'] === 'favorite' ? 'activity-dot--favorite' : ($item['type'] === 'workout' ? 'activity-dot--workout' : '')) }}">
+                                @if ($item['type'] === 'calorie')
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                    </svg>
+                                @elseif ($item['type'] === 'favorite')
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                    </svg>
+                                @elseif ($item['type'] === 'workout')
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                @else
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+                                    </svg>
+                                @endif
+                            </span>
+                            <div class="activity-body">
+                                <div class="activity-title">{{ $item['title'] }}</div>
+                                <div class="activity-meta">{{ $item['meta'] }}</div>
+                            </div>
+                            <span class="activity-time">{{ $item['time']->locale('id')->diffForHumans() }}</span>
+                        </a>
+                    @endforeach
                 </div>
-            </div>
+            @endif
         </section>
+    </div>
+@endsection
 
-        <!-- 3. Interactive JWT Architecture & Task 03 Live API Verifier -->
-        <section class="jwt-console" aria-labelledby="jwt-console-heading">
-            <div class="jwt-console-header">
-                <div>
-                    <span class="protocol-kicker">SPRINT 09 &middot; TASK 01 &ndash; TASK 03 VERIFICATION CONSOLE</span>
-                    <h2 id="jwt-console-heading" class="jwt-console-title">Inspektor JWT Token &amp; Penguji Protected API</h2>
-                    <p class="jwt-console-desc">
-                        Salin token di bawah ini untuk pengujian di Postman / Insomnia, atau jalankan simulasi langsung ke endpoint terproteksi <code>GET /api/programs</code>.
-                    </p>
-                </div>
-            </div>
-
-            <div class="jwt-console-grid">
-                <!-- Token Anatomy Box -->
-                <div class="jwt-box">
-                    <div class="jwt-box-top">
-                        <span class="jwt-box-label">JSON Web Token Aktif (RFC 7519)</span>
-                        <button type="button" class="btn-copy-jwt" id="copy-jwt-btn" data-token="{{ $jwtToken }}">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                            </svg>
-                            <span id="copy-jwt-label">Salin Token</span>
-                        </button>
-                    </div>
-
-                    <div class="jwt-token-visual" aria-label="Representasi tiga bagian JWT">
-                        <span class="jwt-seg-header">{{ $tokenParts[0] ?? '' }}</span><span class="jwt-seg-dot">.</span><span class="jwt-seg-payload">{{ $tokenParts[1] ?? '' }}</span><span class="jwt-seg-dot">.</span><span class="jwt-seg-signature">{{ $tokenParts[2] ?? '' }}</span>
-                    </div>
-
-                    <div class="jwt-legend">
-                        <span><i class="legend-swatch" style="background: #fb7185;"></i>Header (HS256)</span>
-                        <span><i class="legend-swatch" style="background: #38bdf8;"></i>Payload (User Claims)</span>
-                        <span><i class="legend-swatch" style="background: #fbbf24;"></i>HMAC Signature</span>
-                    </div>
-
-                    <pre class="jwt-claims-pre">{{ json_encode(['header' => ['alg' => 'HS256', 'typ' => 'JWT'], 'payload' => ['userId' => $jwtPayload['userId'] ?? $user->id, 'email' => $jwtPayload['email'] ?? $user->email, 'iat' => $jwtPayload['iat'] ?? null, 'exp' => $jwtPayload['exp'] ?? null]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
-                </div>
-
-                <!-- Task 03 Live Endpoint Tester -->
-                <div class="jwt-box">
-                    <div class="jwt-box-top">
-                        <span class="jwt-box-label">Uji Langsung Protected Route &middot; GET /api/programs</span>
-                    </div>
-
-                    <div class="sandbox-btn-row" role="group" aria-label="Pilih skenario pengujian Task 03">
-                        <button type="button" class="btn-sandbox is-selected" data-scenario="valid">
-                            01 &middot; Token Valid
-                            <small>Bearer &lt;access_token&gt;</small>
-                        </button>
-                        <button type="button" class="btn-sandbox" data-scenario="missing">
-                            02 &middot; Tanpa Token
-                            <small>Header kosong (401)</small>
-                        </button>
-                        <button type="button" class="btn-sandbox" data-scenario="invalid">
-                            03 &middot; Token Invalid
-                            <small>Bearer invalidtoken (401)</small>
-                        </button>
-                    </div>
-
-                    <div class="sandbox-status-bar">
-                        <span id="sandbox-header-preview">Authorization: Bearer {{ substr($jwtToken, 0, 18) }}...</span>
-                        <span id="sandbox-http-badge" class="http-badge http-badge--ok">Siap Diuji</span>
-                    </div>
-
-                    <pre class="api-response-pre" id="sandbox-response-output">// Klik salah satu skenario di atas untuk mengirim request nyata ke GET /api/programs...</pre>
-                </div>
-            </div>
-        </section>
-    </main>
-
+@push('scripts')
     <script>
-        (() => {
+        (function () {
+            // Sinkronisasi diam-diam token sesi untuk panggilan REST API terproteksi.
             const activeToken = @json($jwtToken);
-
-            // Simpan di localStorage untuk sinkronisasi client-side dan bersihkan saat logout
-            try {
-                localStorage.setItem('sehatin_jwt_token', activeToken);
-            } catch (_) {}
-
-            document.getElementById('logout-form')?.addEventListener('submit', () => {
+            if (activeToken) {
                 try {
-                    localStorage.removeItem('sehatin_jwt_token');
+                    localStorage.setItem('sehatin_jwt_token', activeToken);
                 } catch (_) {}
-            });
-
-            // Countdown masa berlaku JWT
-            const countdownEl = document.getElementById('jwt-ttl-countdown');
-            if (countdownEl) {
-                const expTimestamp = Number(countdownEl.dataset.exp || 0);
-                const updateCountdown = () => {
-                    const remaining = Math.max(0, expTimestamp - Math.floor(Date.now() / 1000));
-                    const mins = Math.floor(remaining / 60);
-                    const secs = remaining % 60;
-                    countdownEl.textContent = remaining > 0
-                        ? `${mins}m ${String(secs).padStart(2, '0')}s`
-                        : 'Kedaluwarsa';
-                };
-                updateCountdown();
-                setInterval(updateCountdown, 1000);
             }
 
-            // Salin token untuk Postman / Insomnia
-            const copyBtn = document.getElementById('copy-jwt-btn');
-            const copyLabel = document.getElementById('copy-jwt-label');
-            copyBtn?.addEventListener('click', async () => {
+            // Interactive Hydration Controls (+1 / -1 Gelas)
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const plusBtn = document.getElementById('water-plus-btn');
+            const minusBtn = document.getElementById('water-minus-btn');
+            const fillEl = document.getElementById('water-fill');
+            const pctEl = document.getElementById('water-pct-label');
+            const glassesEl = document.getElementById('water-glasses-val');
+            const mlEl = document.getElementById('water-ml-val');
+            const feedbackEl = document.getElementById('water-feedback');
+            const pillEl = document.getElementById('water-status-pill');
+
+            const sendWater = async (delta) => {
+                if (plusBtn) plusBtn.disabled = true;
+                if (minusBtn) minusBtn.disabled = true;
                 try {
-                    await navigator.clipboard.writeText(activeToken);
-                    if (copyLabel) copyLabel.textContent = 'Tersalin!';
-                    setTimeout(() => {
-                        if (copyLabel) copyLabel.textContent = 'Salin Token';
-                    }, 1800);
-                } catch (_) {
-                    if (copyLabel) copyLabel.textContent = 'Gagal menyalin';
-                }
-            });
-
-            // Task 03 Interactive API Sandbox
-            const scenarioButtons = document.querySelectorAll('[data-scenario]');
-            const headerPreview = document.getElementById('sandbox-header-preview');
-            const httpBadge = document.getElementById('sandbox-http-badge');
-            const responseOutput = document.getElementById('sandbox-response-output');
-
-            const runScenario = async (scenario) => {
-                const headers = { 'Accept': 'application/json' };
-
-                if (scenario === 'valid') {
-                    headers['Authorization'] = `Bearer ${activeToken}`;
-                    headerPreview.textContent = `Authorization: Bearer ${activeToken.slice(0, 20)}...`;
-                } else if (scenario === 'missing') {
-                    headerPreview.textContent = 'Authorization: (tidak dikirim)';
-                } else {
-                    headers['Authorization'] = 'Bearer invalidtoken';
-                    headerPreview.textContent = 'Authorization: Bearer invalidtoken';
-                }
-
-                responseOutput.textContent = 'Mengirim request GET /api/programs ...';
-
-                try {
-                    const response = await fetch('/api/programs', { headers });
-                    const json = await response.json();
-
-                    httpBadge.textContent = `${response.status} ${response.ok ? 'OK' : 'Unauthorized'}`;
-                    httpBadge.className = `http-badge ${response.ok ? 'http-badge--ok' : 'http-badge--err'}`;
-                    responseOutput.textContent = JSON.stringify(json, null, 2);
-                } catch (err) {
-                    httpBadge.textContent = 'Network Error';
-                    httpBadge.className = 'http-badge http-badge--err';
-                    responseOutput.textContent = String(err);
+                    const res = await fetch(@json(route('dashboard.water.update')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({ delta }),
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (fillEl) fillEl.style.height = `${data.percent}%`;
+                        if (pctEl) pctEl.textContent = `${data.percent}%`;
+                        if (glassesEl) glassesEl.textContent = data.glasses;
+                        if (mlEl) mlEl.textContent = new Intl.NumberFormat('id-ID').format(data.ml);
+                        if (feedbackEl) feedbackEl.textContent = data.message;
+                        if (pillEl) {
+                            pillEl.textContent = data.achieved ? 'Target Tercapai' : 'Aktif';
+                            pillEl.className = `pill ${data.achieved ? 'pill--emerald' : 'pill--sky'}`;
+                        }
+                    }
+                } finally {
+                    if (plusBtn) plusBtn.disabled = false;
+                    if (minusBtn) minusBtn.disabled = false;
                 }
             };
 
-            scenarioButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    scenarioButtons.forEach((b) => b.classList.remove('is-selected'));
-                    btn.classList.add('is-selected');
-                    runScenario(btn.dataset.scenario);
-                });
-            });
-
-            // Jalankan skenario valid otomatis saat halaman dibuka agar langsung terlihat hidup
-            runScenario('valid');
+            plusBtn?.addEventListener('click', () => sendWater(1));
+            minusBtn?.addEventListener('click', () => sendWater(-1));
         })();
     </script>
-</body>
-</html>
+@endpush

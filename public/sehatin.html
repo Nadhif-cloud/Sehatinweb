@@ -4,128 +4,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sehatin — Platform Layanan &amp; Program Kesehatan Indonesia</title>
+    <title>Sehatin — Hidup Sehat, Mulai Dari Sini</title>
     <meta name="description"
-        content="Sehatin - Platform terpadu program kesehatan nasional, edukasi gizi, layanan medis gratis, dan fasilitas kesehatan masyarakat Indonesia.">
+        content="Sehatin — Platform kesehatan dan kebugaran personal untuk menghitung BMI, kebutuhan kalori harian (TDEE), mengikuti program latihan 7 hari, dan menemukan resep makanan sehat.">
     <link rel="icon" type="image/svg+xml" href="assets/Sehatin.svg">
 
-    <!-- Google Fonts Poppins -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&amp;display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800;900&amp;display=swap"
         rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        sehatin: {
-                            DEFAULT: '#007789',
-                            dark: '#005a69',
-                            light: '#7fdcd6'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Custom CSS & Interactive JavaScript -->
+    <!-- Pre-compiled Offline Tailwind CSS (Zero CDN Dependency) + Spatial Glass Stylesheet -->
+    <link rel="stylesheet" href="css/landing-tailwind.css">
     <link rel="stylesheet" href="style.css">
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </head>
 
-<body class="font-sans bg-slate-50 text-slate-800 leading-relaxed text-[15px] antialiased">
+<body class="font-sans bg-[#f3faf9] text-slate-900 leading-relaxed text-[15px] antialiased selection:bg-[#007789] selection:text-white">
 
-    <!-- NAVBAR HEADER -->
-    <header id="navbar-header"
-        class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 py-3.5 transition-all">
-        <div class="max-w-[1200px] mx-auto px-6 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <a href="#hero" class="flex items-center gap-3 group">
+    <!-- FLOATING LIQUID-GLASS NAVBAR -->
+    <header id="navbar-header" class="floating-nav-wrap">
+        <div class="floating-nav-pill flex items-center justify-between gap-4">
+            <!-- Brand Logo (Sehatin.svg tetap dipertahankan) -->
+            <a href="#hero" class="flex items-center gap-3 group shrink-0">
                 <div
-                    class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#007789] to-[#7fdcd6] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 10542.93 8396.21" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M9642.84 778.01c-574.17,-518.76 -1272.78,-778.01 -2095.6,-778.01 -1088.65,0 -1847.27,459.18 -2275.71,1377.56 -428.52,-918.36 -1187.13,-1377.56 -2275.78,-1377.56 -822.83,0 -1521.44,259.25 -2095.61,778.01 -600,544.27 -900.14,1215.95 -900.14,2015.31 0,850.32 351.47,1730.56 1054.35,2640.2 394.33,518.75 1075.76,1220.22 2044.39,2104.59 351.52,323.61 662.31,602.82 932.46,837.56 72.33,-164.67 147.83,-302.36 147.83,-302.36 -31.58,-50.58 -126.22,-227.23 -56.76,-492.42 69.39,-265.19 -31.69,-719.52 -164.15,-915.25 -132.52,-195.73 -688.02,-934.18 -820.54,-1502.25 0,0 -637.51,94.58 -1066.77,-239.93 -429.28,-334.63 -1035.21,-650.06 -1148.8,-675.45 -113.64,-25.25 -6.38,-246.1 31.58,-347.12 37.88,-100.96 -145.15,-492.42 366.13,-927.93 329.53,-280.74 569.77,-577.04 699.11,-752.37l298.22 -475.31c385.03,-179.91 796.05,-47.32 796.05,-47.32l43.49 381.95c0,0 -302.99,122.95 -322,122.95 -18.88,0 -379.52,211.49 -379.86,211.6 -67.48,107.84 -244.71,410.73 -295.53,684.83 -63.14,340.87 -56.83,561.74 -56.83,561.74l208.3 -6.32c0,0 214.6,-176.72 536.55,-31.58 321.94,145.22 321.94,145.22 321.94,145.22 0,0 183.1,-202.03 549.12,-132.59 366.13,69.46 542.85,347.2 725.96,372.45 183.04,25.25 372.39,0 372.39,-258.81 0,-258.86 -82.01,-422.96 -82.01,-422.96 0,0 -179.97,-14.15 -227.23,-160.96 -47.39,-146.75 -52.11,-426.02 -9.49,-440.31 42.73,-14.16 104.15,-18.88 104.15,-18.88 0,0 -56.76,-454.46 -33.22,-553.89 21.17,-88.65 196.62,-327.35 619.58,-391.83l0 -15.37c28.63,0.95 56.25,2.87 83.22,5.3 26.86,-2.42 54.46,-4.35 83.17,-5.3l0 15.37c423.02,64.48 598.34,303.2 619.51,391.83 23.67,99.36 -33.22,553.89 -33.22,553.89 0,0 61.6,4.66 104.21,18.88 42.67,14.28 37.96,293.55 -9.49,440.31 -47.32,146.81 -227.23,160.96 -227.23,160.96 0,0 -82.01,164.1 -82.01,422.96 0,258.81 189.35,284.06 372.32,258.81 183.16,-25.25 359.88,-302.99 725.96,-372.45 366.07,-69.46 549.18,132.59 549.18,132.59 0,0 0,0 321.81,-145.22 322,-145.22 536.6,31.58 536.6,31.58l208.3 6.32c0,0 6.38,-220.85 -56.89,-561.74 -50.7,-274.1 -228.07,-576.85 -295.53,-684.83 0,0 -360.96,-211.6 -379.86,-211.6 -18.95,0 -321.94,-122.95 -321.94,-122.95l43.49 -381.95c0,0 410.97,-132.59 795.99,47.32l298.27 475.31c129.22,175.33 369.58,471.63 699.11,752.37 511.29,435.53 328.25,826.91 366.07,927.93 37.88,101.02 145.22,321.87 31.63,347.12 -113.59,25.31 -719.57,340.76 -1148.91,675.45 -429.21,334.5 -1066.72,239.93 -1066.72,239.93 -132.52,568.05 -688.01,1306.58 -820.67,1502.25 -132.4,195.73 -233.42,650.06 -164.09,915.25 69.46,265.19 -25.25,441.83 -56.63,492.42 0,0 81.82,149.31 156.69,322.89 259.31,-223.22 571.63,-504.97 936.49,-845.28 1302.81,-1198.99 2142.87,-2134.33 2519.97,-2806.19 377.11,-671.68 565.7,-1322.21 565.7,-1951.42 0,-799.36 -300.01,-1470.99 -900.01,-2015.31l-0.07 0z" />
-                    </svg>
+                    class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#007789] via-[#14b8c4] to-[#5eead4] flex items-center justify-center text-white shadow-lg shadow-[#007789]/25 group-hover:scale-105 transition-transform">
+                    <img src="assets/Sehatin.svg" alt="Logo Sehatin" class="w-6 h-6 object-contain">
                 </div>
-                <span class="text-xl font-bold tracking-tight text-slate-900">Sehatin</span>
+                <div class="leading-tight">
+                    <span class="block text-lg font-extrabold tracking-tight text-slate-900">Sehatin</span>
+                    <span class="hidden sm:block text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#007789] font-semibold">Wellness OS</span>
+                </div>
             </a>
 
             <!-- Desktop Nav Links -->
-            <ul class="hidden md:flex list-none gap-6 items-center">
-                <li><a href="#hero"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors active text-[#007789] font-bold">Beranda</a>
-                </li>
-                <li><a href="#fitur"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Fitur
-                        Utama</a></li>
-                <li><a href="#program-api"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Program
-                        API</a></li>
-                <li><a href="#kalkulator"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Kalkulator</a>
-                </li>
-                <li><a href="#statistik"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Statistik</a>
-                </li>
-                <li><a href="#agenda"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Menu Sehat</a>
-                </li>
-                <li><a href="#tentang"
-                        class="nav-link text-slate-500 hover:text-[#007789] font-medium text-sm transition-colors">Tentang</a>
-                </li>
+            <ul class="hidden lg:flex list-none gap-1 items-center">
+                <li><a href="#hero" class="nav-link active">Beranda</a></li>
+                <li><a href="#fitur" class="nav-link">Fitur</a></li>
+                <li><a href="#resep" class="nav-link">Resep Sehat</a></li>
+                <li><a href="#latihan" class="nav-link">Latihan</a></li>
+                <li><a href="#kalkulator" class="nav-link">Kalkulator</a></li>
+                <li><a href="#gabung" class="nav-link">Gabung</a></li>
             </ul>
 
             <!-- Auth & Action Buttons (Desktop) -->
-            <div id="nav-auth-desktop" class="hidden md:flex items-center gap-2.5">
+            <div id="nav-auth-desktop" class="hidden md:flex items-center gap-2 shrink-0">
                 <a href="/login"
-                    class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-700 hover:text-[#007789] hover:bg-teal-50/70 border border-slate-200 transition-all">
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-full font-bold text-xs text-slate-700 hover:text-[#007789] bg-white/80 hover:bg-teal-50 border border-slate-200/80 transition-all">
                     Masuk
                 </a>
                 <a href="/register"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-sm hover:shadow transform hover:-translate-y-0.5 transition-all">
-                    Daftar Akun
+                    class="btn-gloss-amber inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full font-extrabold text-xs">
+                    Mulai Gratis
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
                 </a>
             </div>
 
             <!-- Mobile Hamburger Button -->
             <button id="mobile-menu-btn"
-                class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none"
+                class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-teal-50/80 focus:outline-none transition-colors"
                 aria-label="Toggle Navigation">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
             </button>
         </div>
 
-        <!-- Mobile Menu Dropdown -->
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-4 space-y-3">
-            <a href="#hero" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Beranda</a>
-            <a href="#fitur" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Fitur Utama</a>
-            <a href="#program-api" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Program API</a>
-            <a href="#kalkulator"
-                class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Kalkulator</a>
-            <a href="#statistik"
-                class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Statistik</a>
-            <a href="#agenda"             class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Menu Sehat</a>
-            <a href="#tentang" class="block py-2 text-sm font-medium text-slate-700 hover:text-[#007789]">Tentang</a>
-            <div id="nav-auth-mobile" class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+        <!-- Mobile Glass Menu Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden px-5 py-4 space-y-1.5">
+            <a href="#hero" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Beranda</a>
+            <a href="#fitur" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Fitur</a>
+            <a href="#resep" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Resep Sehat</a>
+            <a href="#latihan" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Latihan</a>
+            <a href="#kalkulator" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Kalkulator</a>
+            <a href="#gabung" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-[#007789]">Gabung</a>
+            <div id="nav-auth-mobile" class="pt-3 mt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2.5">
                 <a href="/login"
-                    class="block w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-center text-sm transition-colors">
+                    class="block w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-center text-xs transition-colors">
                     Masuk
                 </a>
                 <a href="/register"
-                    class="block w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2.5 rounded-xl text-center text-sm shadow-sm transition-colors">
-                    Daftar Akun
+                    class="btn-gloss-amber block w-full font-extrabold py-2.5 rounded-xl text-center text-xs">
+                    Mulai Gratis
                 </a>
             </div>
         </div>
@@ -133,599 +97,688 @@
 
     <!-- MAIN CONTENT -->
     <main>
-        <!-- 1. HERO SECTION -->
-        <section id="hero"
-            class="pt-32 pb-20 bg-gradient-to-b from-teal-50/70 via-slate-50 to-slate-50 relative overflow-hidden">
-            <div class="max-w-[1200px] mx-auto px-6 grid md:grid-cols-2 gap-10 lg:gap-12 items-center">
-                <div class="space-y-4">
-                    <span
-                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                        Solusi Pola Hidup Sehat
-                    </span>
+        <!-- 1. SPATIAL LIQUID-GLASS HERO SECTION -->
+        <section id="hero" class="hero-spatial pt-36 pb-24 lg:pt-40 lg:pb-28">
+            <div class="hero-grid-dots" aria-hidden="true"></div>
+            <div class="aurora-orb w-[560px] h-[560px] -top-40 -left-36" style="background: radial-gradient(circle, rgba(94,234,212,0.34) 0%, rgba(94,234,212,0.1) 45%, transparent 72%);" aria-hidden="true"></div>
+            <div class="aurora-orb aurora-orb-delay w-[520px] h-[520px] top-12 -right-36" style="background: radial-gradient(circle, rgba(255,191,32,0.22) 0%, rgba(255,191,32,0.06) 45%, transparent 72%);" aria-hidden="true"></div>
 
-                    <h1
-                        class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-tight tracking-tight mt-4 mb-4">
-                        Rencana <span class="text-[#007789]">Kesehatan Harian</span> Sesuai Tubuh &amp; Targetmu
+            <div class="relative z-10 max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Editorial Headline -->
+                <div class="lg:col-span-7 space-y-6" data-reveal>
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface text-xs font-bold text-[#005a69] tracking-wide">
+                        <span class="pulse-ring w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="font-mono-tech uppercase text-[11px]">Platform Kesehatan &amp; Kebugaran Personal</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-slate-900 leading-[1.07] tracking-[-0.035em]">
+                        Hidup Sehat,
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-[#007789] to-[#14b8c4]">Mulai Dari Sini.</span>
+                        <span class="block font-serif-accent text-[0.95em] font-normal text-slate-800 mt-1">Tubuh Bugar, Nutrisi Terukur.</span>
                     </h1>
 
-                    <p class="text-base text-slate-500 leading-relaxed mb-6">
-                        Bingung menentukan pola makan dan olahraga yang sesuai? Sehatin memberikan rencana harian
-                        adaptif lengkap dengan kalkulator BMI &amp; hitung kalori harian secara gratis.
+                    <p class="text-base sm:text-[16.5px] text-slate-600 leading-relaxed max-w-[560px]">
+                        Sehatin adalah partner cerdas untuk mencapai versi terbaik diri Anda. Pantau BMI dan kebutuhan kalori harian, ikuti jadwal latihan mingguan, serta temukan resep sehat lezat dalam satu ruang modern.
                     </p>
 
-                    <div class="flex flex-wrap gap-3 mt-6">
-                        <a href="#fitur"
-                            class="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 rounded-xl text-sm transition-all duration-200 shadow-sm hover:shadow transform hover:-translate-y-0.5">
-                            Lihat Program →
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a href="/register"
+                            class="btn-gloss-amber inline-flex items-center justify-center gap-2 font-extrabold px-7 py-3.5 rounded-2xl text-sm">
+                            <span>Mulai Sekarang</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
                         </a>
                         <a href="#kalkulator"
-                            class="inline-flex items-center justify-center gap-2 bg-white text-slate-800 border border-slate-200 hover:border-[#007789] hover:text-[#007789] font-bold px-6 py-3 rounded-xl text-sm transition-all duration-200 shadow-sm hover:shadow transform hover:-translate-y-0.5">
-                            Lihat Kalkulator BMI
+                            class="glass-surface inline-flex items-center justify-center gap-2 text-slate-800 hover:text-[#007789] font-bold px-6 py-3.5 rounded-2xl text-sm hover:-translate-y-0.5 transition-all">
+                            <svg class="w-4 h-4 text-[#007789]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="2" width="16" height="20" rx="2" />
+                                <line x1="8" y1="6" x2="16" y2="6" />
+                                <line x1="8" y1="12" x2="16" y2="12" />
+                                <line x1="8" y1="16" x2="12" y2="16" />
+                            </svg>
+                            Coba Kalkulator BMI
                         </a>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-200">
-                        <div>
-                            <h3 class="text-2xl lg:text-3xl font-extrabold text-[#007789]">BMI</h3>
-                            <p class="text-xs text-slate-500 font-medium">Kalkulator Presisi</p>
+                    <!-- Glass Metric Chips -->
+                    <div class="grid grid-cols-3 gap-3.5 pt-5 max-w-[520px]">
+                        <div class="glass-surface rounded-2xl p-4">
+                            <p class="font-mono-tech text-xl sm:text-2xl font-extrabold text-[#007789]">BMI</p>
+                            <p class="text-[11.5px] text-slate-500 font-semibold mt-0.5">&amp; Riwayat Berkala</p>
                         </div>
-                        <div>
-                            <h3 class="text-2xl lg:text-3xl font-extrabold text-[#007789]">Kalori</h3>
-                            <p class="text-xs text-slate-500 font-medium">Hitung Kebutuhan</p>
+                        <div class="glass-surface rounded-2xl p-4">
+                            <p class="font-mono-tech text-xl sm:text-2xl font-extrabold text-[#007789]">7 Hari</p>
+                            <p class="text-[11.5px] text-slate-500 font-semibold mt-0.5">Jadwal Latihan</p>
                         </div>
-                        <div>
-                            <h3 class="text-2xl lg:text-3xl font-extrabold text-[#007789]">Adaptif</h3>
-                            <p class="text-xs text-slate-500 font-medium">Daily Plan Otomatis</p>
+                        <div class="glass-surface rounded-2xl p-4">
+                            <p class="font-mono-tech text-xl sm:text-2xl font-extrabold text-[#007789]">Resep</p>
+                            <p class="text-[11.5px] text-slate-500 font-semibold mt-0.5">Makronutrisi Jelas</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
-                    <div class="flex justify-between items-center pb-4 border-b border-slate-200">
-                        <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Rencana Harian Sehatin</h4>
-                            <p class="text-xs text-slate-500">Personalisasi Otomatis</p>
+                <!-- Right Layered Spatial Glass Telemetry Widget -->
+                <div class="lg:col-span-5 relative" data-reveal data-reveal-delay="2">
+                    <!-- Floating Top Pill -->
+                    <div class="hidden sm:flex float-slow-alt absolute -top-5 -right-3 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-surface">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 grid place-items-center font-mono-tech text-xs font-extrabold">22.5</span>
+                        <div class="leading-tight">
+                            <p class="text-[11px] font-extrabold text-slate-900">Skor BMI Ideal</p>
+                            <p class="text-[10px] text-emerald-700 font-semibold">Tersimpan di Riwayat</p>
                         </div>
-                        <span
-                            class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-teal-100 text-[#007789]">
-                            Aktif
-                        </span>
                     </div>
 
-                    <div class="space-y-4">
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-slate-700">Target Kalori Harian</span>
-                                <span class="text-[#007789]">1,850 / 2,100 kcal</span>
+                    <!-- Main Liquid-Glass Daily Snapshot Card -->
+                    <div class="float-slow glass-surface rounded-[30px] p-6 sm:p-7 space-y-5 relative z-10">
+                        <div class="flex justify-between items-center pb-4 border-b border-slate-200/70">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#007789] to-[#14b8c4] text-white grid place-items-center shadow-md shadow-[#007789]/25">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900 text-sm">Ringkasan Sehatin Hari Ini</h4>
+                                    <p class="text-[11.5px] text-slate-500 font-medium">BMI &middot; Kalori &middot; Latihan &middot; Nutrisi</p>
+                                </div>
                             </div>
-                            <div class="bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                                <div class="bg-[#007789] h-full w-[88%] rounded-full"></div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100/90 text-emerald-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Terukur
+                            </span>
+                        </div>
+
+                        <!-- Circular Progress + Metrics -->
+                        <div class="grid grid-cols-12 gap-4 items-center">
+                            <div class="col-span-5 flex justify-center">
+                                <div class="relative w-28 h-28">
+                                    <svg class="w-28 h-28 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                                        <circle cx="60" cy="60" r="48" fill="none" stroke="#dff2f2" stroke-width="11" />
+                                        <circle cx="60" cy="60" r="48" fill="none" stroke="url(#sehatinRingGrad)" stroke-width="11"
+                                            stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="36.2" />
+                                        <defs>
+                                            <linearGradient id="sehatinRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#007789" />
+                                                <stop offset="100%" stop-color="#5eead4" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span class="font-mono-tech text-xl font-extrabold text-slate-900">88%</span>
+                                        <span class="text-[10px] font-semibold text-slate-500">Target</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-7 space-y-3.5">
+                                <div>
+                                    <div class="flex justify-between text-[11.5px] font-bold mb-1.5">
+                                        <span class="text-slate-700">Target Kalori TDEE</span>
+                                        <span class="font-mono-tech text-[#007789]">2.492 kkal</span>
+                                    </div>
+                                    <div class="bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-[#007789] to-[#14b8c4] h-full w-[88%] rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11.5px] font-bold mb-1.5">
+                                        <span class="text-slate-700">Yoga Flow Pagi</span>
+                                        <span class="font-mono-tech text-amber-600">25 Menit</span>
+                                    </div>
+                                    <div class="bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-amber-400 to-amber-500 h-full w-full rounded-full"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-slate-700">Latihan Fisik Hari Ini</span>
-                                <span class="text-amber-600">25 Menit (Selesai)</span>
-                            </div>
-                            <div class="bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                                <div class="bg-amber-400 h-full w-full rounded-full"></div>
+                        <!-- Mini Featured Recipe Row -->
+                        <div class="flex items-center gap-3.5 rounded-2xl bg-gradient-to-r from-teal-50/90 to-amber-50/80 border border-teal-200/60 p-3">
+                            <img src="assets/catalog/recipe-smoothie-bowl.jpg" alt="Smoothie Bowl" class="w-14 h-14 rounded-xl object-cover shrink-0 shadow-sm">
+                            <div class="min-w-0">
+                                <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#007789]">Sarapan Pilihan</p>
+                                <p class="text-xs font-extrabold text-slate-900 truncate">Smoothie Bowl Buah Naga &amp; Berry</p>
+                                <p class="text-[11px] text-slate-600">320 kkal &middot; 10 menit persiapan</p>
                             </div>
                         </div>
+                    </div>
 
-                        <div
-                            class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-900 flex items-center gap-2">
-                            <span>💡</span>
-                            <span><strong>Tips Mahasiswa:</strong> Atur waktu latihan 15 menit di sela-sela jadwal
-                                kuliah!</span>
-                        </div>
+                    <!-- Floating Bottom Glass Chip -->
+                    <div class="hidden sm:flex absolute -bottom-5 -left-4 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-dark text-white">
+                        <span class="w-2 h-2 rounded-full bg-[#5eead4]"></span>
+                        <span class="text-[11.5px] font-semibold text-teal-100">Favorit &amp; Riwayat Tersinkronisasi</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 2. FITUR UTAMA SECTION -->
-        <section id="fitur" class="py-20 bg-white">
+        <!-- 2. KENAPA MEMILIH SEHATIN? (#fitur) -->
+        <section id="fitur" class="py-24 bg-white relative scroll-mt-20">
             <div class="max-w-[1200px] mx-auto px-6">
-                <div class="text-center max-w-[700px] mx-auto mb-12 space-y-3">
-                    <span
-                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                        Solusi Terpadu
+                <div class="text-center max-w-[700px] mx-auto mb-16 space-y-3" data-reveal>
+                    <span class="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/70 text-[#007789] uppercase tracking-wider">
+                        01 &middot; Fitur Utama Sehatin
                     </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Program Prioritas Sehatin
+                    <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                        Kenapa Memilih <span class="font-serif-accent text-[#007789] font-normal">Sehatin?</span>
                     </h2>
-                    <p class="text-base text-slate-500 leading-relaxed">
-                        Empat fitur utama Sehatin untuk mempermudah gaya hidup sehat tanpa kebingungan menentukan
-                        nutrisi dan latihan harian.
+                    <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
+                        Kami merancang fitur cerdas dan mudah digunakan agar perjalanan kesehatan harian Anda tetap konsisten dan menyenangkan.
                     </p>
                 </div>
 
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Feature 1 -->
-                    <article
-                        class="bg-white border border-slate-200 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between group">
+                <!-- 3 Signature Pillar Cards (from Sehatin_Asli teaserFeatures) -->
+                <div class="grid md:grid-cols-3 gap-7 mb-10">
+                    <a href="/dashboard/bmi" class="feature-glass-card p-7 flex flex-col justify-between group" data-reveal data-reveal-delay="1">
                         <div>
-                            <img src="assets/bmi_calculator_feature.jpg" alt="Kalkulator BMI"
-                                class="w-full h-44 object-cover rounded-xl mb-4 group-hover:scale-[1.02] transition-transform duration-300">
-                            <h3
-                                class="text-lg font-bold text-slate-900 mb-2 group-hover:text-[#007789] transition-colors">
-                                Kalkulator BMI &amp; Kalori</h3>
-                            <p class="text-[13px] text-slate-500 leading-relaxed">Hitung Indeks Massa Tubuh (BMI) dan
-                                estimasi kebutuhan kalori harian sesuai usia, berat badan, tinggi badan, dan aktivitas
-                                fisik.</p>
-                        </div>
-                    </article>
-
-                    <!-- Feature 2 -->
-                    <article
-                        class="bg-white border border-slate-200 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between group">
-                        <div>
-                            <img src="assets/daily_plan_feature.jpg" alt="Daily Plan"
-                                class="w-full h-44 object-cover rounded-xl mb-4 group-hover:scale-[1.02] transition-transform duration-300">
-                            <h3
-                                class="text-lg font-bold text-slate-900 mb-2 group-hover:text-[#007789] transition-colors">
-                                Daily Plan Adaptif</h3>
-                            <p class="text-[13px] text-slate-500 leading-relaxed">Rencana kesehatan harian pintar yang
-                                secara otomatis menyesuaikan target nutrisi dan jadwal waktu luang yang kamu miliki.</p>
-                        </div>
-                    </article>
-
-                    <!-- Feature 3 -->
-                    <article
-                        class="bg-white border border-slate-200 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between group">
-                        <div>
-                            <img src="assets/workout_routine_feature.jpg" alt="Latihan Fisik"
-                                class="w-full h-44 object-cover rounded-xl mb-4 group-hover:scale-[1.02] transition-transform duration-300">
-                            <h3
-                                class="text-lg font-bold text-slate-900 mb-2 group-hover:text-[#007789] transition-colors">
-                                Panduan Latihan Fisik</h3>
-                            <p class="text-[13px] text-slate-500 leading-relaxed">Variasi gerakan olahraga efektif dari
-                                pemula hingga menengah yang hemat waktu, dapat dilakukan di kamar kost tanpa alat mahal.
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#007789]/12 to-[#5eead4]/25 border border-[#007789]/15 text-[#007789] grid place-items-center mb-6 group-hover:scale-110 transition-transform">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-6" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 group-hover:text-[#007789] transition-colors">
+                                Analisis Kebugaran Personal
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                                Ketahui status BMI serta kebutuhan kalori harian (BMR &amp; TDEE) Anda secara presisi lengkap dengan riwayat pencatatan berkala.
                             </p>
                         </div>
-                    </article>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                            Buka Kalkulator BMI &amp; Kalori &rarr;
+                        </span>
+                    </a>
 
-                    <!-- Feature 4 -->
-                    <article
-                        class="bg-white border border-slate-200 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between group">
+                    <a href="/dashboard/makanan" class="feature-glass-card p-7 flex flex-col justify-between group" data-reveal data-reveal-delay="2">
                         <div>
-                            <img src="assets/healthy_food_feature.jpg" alt="Makanan Sehat"
-                                class="w-full h-44 object-cover rounded-xl mb-4 group-hover:scale-[1.02] transition-transform duration-300">
-                            <h3
-                                class="text-lg font-bold text-slate-900 mb-2 group-hover:text-[#007789] transition-colors">
-                                Rekomendasi Makanan</h3>
-                            <p class="text-[13px] text-slate-500 leading-relaxed">Rekomendasi resep dan menu makanan
-                                sehat lezat, ramah kantong mahasiswa, serta mudah disiapkan sehari-hari.</p>
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/12 to-teal-300/25 border border-emerald-500/15 text-emerald-700 grid place-items-center mb-6 group-hover:scale-110 transition-transform">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 group-hover:text-[#007789] transition-colors">
+                                Rencana Nutrisi Cerdas
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                                Temukan rekomendasi resep sehat untuk sarapan, makan siang, makan malam, hingga camilan lengkap dengan rincian makronutrisi.
+                            </p>
                         </div>
-                    </article>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                            Jelajahi Resep Sehat &rarr;
+                        </span>
+                    </a>
+
+                    <a href="/dashboard/latihan" class="feature-glass-card p-7 flex flex-col justify-between group" data-reveal data-reveal-delay="3">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-200/30 border border-amber-400/25 text-amber-700 grid place-items-center mb-6 group-hover:scale-110 transition-transform">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m6.5 6.5 11 11M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 group-hover:text-[#007789] transition-colors">
+                                Program Latihan Dinamis
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                                Akses jadwal latihan 7 hari terstruktur dari pemula hingga lanjutan, lengkap dengan set, repetisi, durasi, dan panduan langkah.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                            Lihat Jadwal 7 Hari &rarr;
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Secondary Mini Capabilities Bar -->
+                <div class="grid sm:grid-cols-3 gap-4" data-reveal>
+                    <div class="glass-surface rounded-2xl p-4 flex items-center gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 grid place-items-center shrink-0">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-900">Favorit Personal</p>
+                            <p class="text-xs text-slate-500">Simpan resep &amp; latihan andalan dalam satu klik.</p>
+                        </div>
+                    </div>
+                    <div class="glass-surface rounded-2xl p-4 flex items-center gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#007789] grid place-items-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-900">Riwayat Progres Otomatis</p>
+                            <p class="text-xs text-slate-500">Pantau perkembangan BMI &amp; kalori dari waktu ke waktu.</p>
+                        </div>
+                    </div>
+                    <div class="glass-surface rounded-2xl p-4 flex items-center gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-900">Ruang Akun Terlindungi</p>
+                            <p class="text-xs text-slate-500">Data personal tersimpan aman &amp; mudah dikelola.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Bagian Program API (Week 13) -->
-        <section id="program-api" class="py-20 bg-slate-50 border-t border-slate-200/80">
-            <div class="max-w-[1200px] mx-auto px-6 space-y-8">
-                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                    <div class="max-w-[680px] space-y-3">
-                        <span
-                            class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                            Integrasi REST API Laravel &middot; Week 13
+        <!-- 3. RESEP SEHAT & LEZAT PILIHAN (#resep) — Asymmetric Editorial Bento Grid -->
+        <section id="resep" class="py-24 relative overflow-hidden bg-gradient-to-b from-[#edf8f7] via-[#f5fbfa] to-[#eff8f7] border-y border-teal-100/80 scroll-mt-20">
+            <div class="aurora-orb w-[480px] h-[480px] -top-32 right-0" style="background: radial-gradient(circle, rgba(94,234,212,0.24) 0%, rgba(94,234,212,0.06) 48%, transparent 72%);" aria-hidden="true"></div>
+
+            <div class="relative z-10 max-w-[1200px] mx-auto px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+                    <div class="max-w-[620px] space-y-3">
+                        <span class="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold px-3.5 py-1.5 rounded-full bg-white/90 border border-teal-200/80 text-[#007789] uppercase tracking-wider">
+                            02 &middot; Inspirasi Nutrisi Harian
                         </span>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-                            Katalog &amp; Kelola Program via Fetch API
+                        <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                            Resep Sehat &amp; <span class="font-serif-accent text-[#007789] font-normal">Lezat Pilihan</span>
                         </h2>
-                        <p class="text-base text-slate-500 leading-relaxed">
-                            Data program di bawah ini diambil langsung dari endpoint terproteksi <code>/api/programs</code> menggunakan <strong>Fetch API</strong>, <strong>Bearer JWT</strong>, dan dukungan lintas origin (<strong>CORS</strong>).
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Makan sehat tidak harus membosankan. Jelajahi hidangan bergizi dengan bahan segar dan panduan memasak praktis.
                         </p>
                     </div>
-
-                    <!-- Task 1: Info alamat asal frontend dan server API -->
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5 lg:min-w-[390px]">
-                        <div class="flex items-center justify-between gap-3 text-xs">
-                            <span class="text-slate-500 font-medium">Origin Frontend: <strong id="api-origin-label" class="text-slate-800">-</strong></span>
-                            <span id="api-auth-badge"
-                                class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-                                Belum Login API
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input id="api-base-url-input" type="url" readonly
-                                class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs text-slate-600 font-mono focus:outline-none"
-                                aria-label="Base URL API Laravel">
-                            <button id="api-base-url-apply" type="button"
-                                class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
-                                Hubungkan
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Form login untuk dapat token JWT -->
-                <div id="api-login-panel"
-                    class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-                    <div class="grid md:grid-cols-12 gap-6 items-center">
-                        <div class="md:col-span-5 space-y-2">
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 uppercase tracking-wider">
-                                JWT Bearer Auth
-                            </span>
-                            <h3 class="text-xl font-extrabold text-slate-900">Masuk API untuk Mengakses Program</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed">
-                                Endpoint <code>/api/programs</code> dilindungi JWT Middleware. Masuk menggunakan akun Sehatin untuk mendapatkan token dan membuka fitur CRUD penuh di frontend.
-                            </p>
-                            <button id="api-demo-fill-btn" type="button"
-                                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#007789] hover:underline pt-1">
-                                Isi Akun Demo (user@example.com)
-                            </button>
-                        </div>
-
-                        <form id="api-login-form" class="md:col-span-7 grid sm:grid-cols-2 gap-3 items-end">
-                            <div>
-                                <label for="api-login-email" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-                                <input id="api-login-email" type="email" required placeholder="user@example.com"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
-                            </div>
-                            <div>
-                                <label for="api-login-password" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-                                <input id="api-login-password" type="password" required placeholder="password"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
-                            </div>
-                            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <p id="api-login-feedback" class="text-xs text-slate-500" role="status"></p>
-                                <button type="submit" id="api-login-submit"
-                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#007789] hover:bg-[#005a69] text-white font-bold text-xs shadow-sm transition-all cursor-pointer">
-                                    Login &amp; Ambil Data Program
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Task 2 & 3: Area tampil dan kelola data program -->
-                <div id="api-crud-workspace" class="hidden space-y-6">
-                    <!-- Action Bar -->
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#007789] font-extrabold text-sm flex items-center justify-center border border-teal-200">
-                                API
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-slate-900">Terhubung sebagai <span id="api-user-name" class="text-[#007789]">User</span></p>
-                                <p id="api-crud-status" class="text-xs text-slate-500" role="status" aria-live="polite">Memuat data program...</p>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <button id="api-refresh-btn" type="button"
-                                class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
-                                Muat Ulang (GET)
-                            </button>
-                            <button id="api-open-create-btn" type="button"
-                                class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors cursor-pointer">
-                                + Tambah Program (POST)
-                            </button>
-                            <button id="api-logout-btn" type="button"
-                                class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors cursor-pointer">
-                                Logout API
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Task 3: Form tambah dan ubah program -->
-                    <div id="api-form-panel" class="hidden bg-white border border-teal-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-                        <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
-                            <div>
-                                <p id="api-form-method-tag" class="text-[11px] font-bold uppercase tracking-wider text-[#007789]">POST /api/programs</p>
-                                <h3 id="api-form-title" class="text-lg font-extrabold text-slate-900">Tambah Program Baru</h3>
-                            </div>
-                            <button id="api-form-cancel-btn" type="button"
-                                class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-                                Tutup
-                            </button>
-                        </div>
-
-                        <form id="api-program-form" class="space-y-4">
-                            <input type="hidden" id="api-program-id" value="">
-                            <div class="grid md:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="api-program-nama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Program (Wajib, maks. 100 karakter)</label>
-                                    <input id="api-program-nama" type="text" maxlength="100" required placeholder="Contoh: Program Senam Pagi"
-                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white">
-                                </div>
-                                <div>
-                                    <label for="api-program-image" class="block text-xs font-semibold text-slate-600 mb-1">Gambar Program (Opsional, maks. 2048 KB)</label>
-                                    <input id="api-program-image" type="file" accept="image/*"
-                                        class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700">
-                                </div>
-                            </div>
-                            <div>
-                                <label for="api-program-deskripsi" class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Program (Wajib)</label>
-                                <textarea id="api-program-deskripsi" rows="3" required placeholder="Jelaskan manfaat dan aktivitas program kesehatan ini..."
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white"></textarea>
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <p id="api-form-feedback" class="text-xs text-slate-500" role="alert"></p>
-                                <button type="submit" id="api-form-submit-btn"
-                                    class="px-6 py-2.5 rounded-xl bg-[#007789] hover:bg-[#005a69] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
-                                    Simpan Program
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Task 2: Tempat menampilkan kartu program dari API -->
-                    <div id="api-program-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-                </div>
-            </div>
-
-            <!-- Task 3: Popup untuk lihat detail satu program -->
-            <div id="api-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
-                    <div id="api-detail-image-wrap" class="hidden h-56 bg-slate-100">
-                        <img id="api-detail-image" src="" alt="" class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-6 space-y-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <span id="api-detail-id" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#007789]">ID #1</span>
-                            <button id="api-detail-close" type="button"
-                                class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
-                                Tutup
-                            </button>
-                        </div>
-                        <h3 id="api-detail-nama" class="text-xl font-extrabold text-slate-900">-</h3>
-                        <p id="api-detail-deskripsi" class="text-sm text-slate-600 leading-relaxed">-</p>
-                        <p id="api-detail-path" class="text-[11px] font-mono text-slate-400"></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. KALKULATOR SECTION (TASK 02: CLICK, INPUT, SUBMIT) -->
-        <section id="kalkulator" class="py-20 bg-slate-900 text-white relative">
-            <div class="max-w-[1200px] mx-auto px-6 grid md:grid-cols-2 gap-10 lg:gap-12 items-center">
-                <div class="space-y-4">
-                    <span
-                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-yellow-100 text-slate-900 uppercase tracking-wider mb-2">
-                        Kalkulator Sehatin
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-                        Cek Indeks Massa Tubuh &amp; Kebutuhan Kalori Harianmu
-                    </h2>
-                    <p class="text-base text-slate-400 leading-relaxed">
-                        Fitur perhitungan BMI dan estimasi kebutuhan energi harian sesuai profil tubuh dan aktivitas
-                        fisik.
-                    </p>
-                    <ul class="space-y-2 text-sm text-slate-300 pt-2">
-                        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span>
-                            Perhitungan standar WHO &amp; Kemenkes RI</li>
-                        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span>
-                            Rekomendasi target kalori harian presisi</li>
-                        <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Tampilan
-                            antarmuka yang bersih &amp; interaktif</li>
-                    </ul>
-                </div>
-
-                <!-- Calculator Form Card -->
-                <div class="bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
-                    <h3
-                        class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
-                        <span>🧮</span> Form Kalkulator BMI &amp; Kalori
-                    </h3>
-
-                    <form id="bmi-form" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="calc-tinggi" class="block text-xs font-semibold text-slate-500 mb-1">Tinggi
-                                    Badan (cm)</label>
-                                <input type="number" id="calc-tinggi" value="170" min="50" max="250" required
-                                    placeholder="Contoh: 170"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
-                            </div>
-
-                            <div>
-                                <label for="calc-berat" class="block text-xs font-semibold text-slate-500 mb-1">Berat
-                                    Badan (kg)</label>
-                                <input type="number" id="calc-berat" value="65" min="20" max="300" required
-                                    placeholder="Contoh: 65"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="calc-usia" class="block text-xs font-semibold text-slate-500 mb-1">Usia
-                                    (Tahun)</label>
-                                <input type="number" id="calc-usia" value="21" min="5" max="120" required
-                                    placeholder="Contoh: 21"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
-                            </div>
-
-                            <div>
-                                <label for="calc-aktivitas"
-                                    class="block text-xs font-semibold text-slate-500 mb-1">Tingkat Aktivitas</label>
-                                <select id="calc-aktivitas"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
-                                    <option value="1.2">Jarang Olahraga (Sedentary)</option>
-                                    <option value="1.375" selected>Olahraga 1-3x / Minggu</option>
-                                    <option value="1.55">Olahraga 3-5x / Minggu</option>
-                                    <option value="1.725">Olahraga 6-7x / Minggu</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- State Sebelum Submit: Petunjuk Input -->
-                        <div id="calc-result-placeholder"
-                            class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center text-slate-500 space-y-1">
-                            <div class="text-2xl mb-1">📊</div>
-                            <p class="text-xs font-bold text-slate-800">Hasil Perhitungan Belum Ditampilkan</p>
-                            <p class="text-[11px] text-slate-400">Silakan isi data di atas, lalu klik tombol
-                                <strong>"Hitung BMI &amp; Kalori"</strong> untuk melihat hasil.</p>
-                        </div>
-
-                        <!-- State Setelah Submit: Box Hasil Perhitungan (Awalnya Tersembunyi) -->
-                        <div id="calc-result-box"
-                            class="hidden bg-slate-100 rounded-2xl p-5 space-y-3 transition-all duration-300">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-medium text-slate-500">Skor BMI:</span>
-                                <span id="calc-result-bmi" class="text-2xl font-black text-[#007789]">-</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-medium text-slate-500">Kategori Kesehatan:</span>
-                                <span id="calc-result-kategori"
-                                    class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">-</span>
-                            </div>
-                            <div class="flex justify-between items-center border-t border-slate-200 pt-2">
-                                <span class="text-xs font-medium text-slate-500">Estimasi Kebutuhan Kalori
-                                    Harian:</span>
-                                <span id="calc-result-kalori" class="text-base font-bold text-amber-600">- kcal /
-                                    hari</span>
-                            </div>
-                        </div>
-
-                        <button type="submit" id="btn-submit-calc"
-                            class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-3.5 rounded-xl text-center text-sm shadow-sm hover:shadow transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer">
-                            Hitung BMI &amp; Kalori
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. STATISTIK SECTION -->
-        <section id="statistik" class="py-20 bg-slate-50">
-            <div class="max-w-[1200px] mx-auto px-6">
-                <div class="text-center max-w-[700px] mx-auto mb-12 space-y-3">
-                    <span
-                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                        Kepercayaan Pengguna
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Dampak Sehatin Bagi Pengguna
-                    </h2>
-                </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-                    <div
-                        class="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow transition-shadow">
-                        <h3 class="text-3xl sm:text-4xl font-black text-[#007789] mb-1.5">120K+</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Rencana Sehat Terbuat</p>
-                    </div>
-                    <div
-                        class="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow transition-shadow">
-                        <h3 class="text-3xl sm:text-4xl font-black text-[#007789] mb-1.5">98.4%</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Akurasi Perhitungan</p>
-                    </div>
-                    <div
-                        class="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow transition-shadow">
-                        <h3 class="text-3xl sm:text-4xl font-black text-[#007789] mb-1.5">45K+</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Mahasiswa Aktif</p>
-                    </div>
-                    <div
-                        class="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow transition-shadow">
-                        <h3 class="text-3xl sm:text-4xl font-black text-[#007789] mb-1.5">4.9 / 5</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Rating Kepuasan</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. DATA API: REKOMENDASI MENU SEHAT -->
-        <section id="agenda" class="py-20 bg-white">
-            <div class="max-w-[1200px] mx-auto px-6">
-                <div class="text-center max-w-[700px] mx-auto mb-12 space-y-3">
-                    <span
-                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                        Mulai Hidup Sehatmu Dari Makanan Yang Tepat
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-                        Rekomendasi Menu Sehat
-                    </h2>
-                    <p class="text-base text-slate-500 leading-relaxed">
-                        Pilihan resep lengkap dengan informasi bahan, waktu memasak, dan kalori per sajian.
-                    </p>
-                </div>
-
-                <!-- Status request API berubah menjadi loading, berhasil, atau gagal. -->
-                <p id="program-api-status" class="mb-6 text-center text-sm text-slate-500" role="status"
-                    aria-live="polite">
-                    Menyiapkan request data...
-                </p>
-                <div id="program-api-list" class="grid md:grid-cols-3 gap-6"></div>
-                <div class="mt-6 text-center text-xs text-slate-400">
-                    Sumber data: <span id="program-api-name">REST API</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6. TENTANG SECTION -->
-        <section id="tentang" class="py-20 bg-slate-50">
-            <div
-                class="max-w-[800px] mx-auto px-6 bg-white border border-slate-200 p-8 sm:p-12 rounded-3xl text-center shadow-sm space-y-4">
-                <span
-                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-teal-100 text-[#007789] uppercase tracking-wider">
-                    Visi Sehatin
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tentang Sehatin</h2>
-                <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
-                    Sehatin lahir dari pemahaman bahwa banyak mahasiswa dan masyarakat umum ingin hidup sehat, namun
-                    sering bingung menentukan pola makan dan jenis olahraga yang sesuai dengan kondisi tubuh dan jadwal
-                    waktu mereka. Sehatin hadir memberikan solusi praktis, terukur, dan terjangkau bagi semua orang.
-                </p>
-                <div class="pt-2">
-                    <a href="#fitur"
-                        class="inline-flex items-center justify-center gap-2 bg-[#007789] hover:bg-[#005a69] text-white font-bold px-8 py-3 rounded-xl text-sm transition-all duration-200 shadow-sm hover:shadow transform hover:-translate-y-0.5">
-                        Mulai Rencana Sehatmu Hari Ini
+                    <a href="/dashboard/makanan"
+                        class="btn-gloss-petrol inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-extrabold shrink-0">
+                        Lihat Semua Resep &rarr;
                     </a>
+                </div>
+
+                <!-- 12-Col Bento Grid (5 authentic Sehatin recipes) -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <!-- Featured Large Card 1 (7 cols) -->
+                    <a href="/dashboard/makanan" class="md:col-span-7 group relative rounded-[28px] overflow-hidden min-h-[380px] shadow-xl flex flex-col justify-end" data-reveal data-reveal-delay="1">
+                        <img src="assets/catalog/recipe-smoothie-bowl.jpg" alt="Smoothie Bowl Buah Naga & Berry" loading="lazy" decoding="async"
+                            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#041820]/90 via-[#041820]/30 to-transparent"></div>
+                        <div class="relative z-10 p-7 text-white space-y-2.5">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full bg-white/25 text-[11px] font-bold">Sarapan</span>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/35 text-[11px] font-bold text-emerald-50">320 kkal &middot; 10 mnt</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold tracking-tight">Smoothie Bowl Buah Naga &amp; Berry</h3>
+                            <p class="text-sm text-teal-50/85 max-w-xl leading-relaxed">
+                                Energi pagi kaya antioksidan dengan topping granola renyah, biji chia, dan irisan buah segar.
+                            </p>
+                        </div>
+                    </a>
+
+                    <!-- Featured Tall Card 2 (5 cols) -->
+                    <a href="/dashboard/makanan" class="md:col-span-5 group relative rounded-[28px] overflow-hidden min-h-[380px] shadow-xl flex flex-col justify-end" data-reveal data-reveal-delay="2">
+                        <img src="assets/catalog/recipe-salmon-asparagus.jpg" alt="Salmon Panggang Asparagus Lemon" loading="lazy" decoding="async"
+                            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#041820]/90 via-[#041820]/35 to-transparent"></div>
+                        <div class="relative z-10 p-7 text-white space-y-2.5">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full bg-white/25 text-[11px] font-bold">Makan Malam</span>
+                                <span class="px-3 py-1 rounded-full bg-amber-500/35 text-[11px] font-bold text-amber-50">460 kkal &middot; 38g Protein</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold tracking-tight">Salmon Panggang Asparagus Lemon</h3>
+                            <p class="text-sm text-teal-50/85 leading-relaxed">
+                                Fillet salmon kaya omega-3 dipanggang bersama asparagus segar dan aroma lemon dill.
+                            </p>
+                        </div>
+                    </a>
+
+                    <!-- Card 3 (4 cols) -->
+                    <a href="/dashboard/makanan" class="md:col-span-4 feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="1">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="assets/catalog/recipe-avocado-salad.jpg" alt="Salad Chickpea & Alpukat Segar" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-[11px] font-bold text-white">Makan Siang</span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Salad Chickpea &amp; Alpukat Segar</h3>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Paduan kacang arab kaya serat, alpukat lembut, tomat ceri, dan dressing madu mustard.</p>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-100">
+                                <span class="text-[#007789]">380 kkal &middot; 15 mnt</span>
+                                <span class="text-slate-700 group-hover:translate-x-1 transition-transform">Lihat &rarr;</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 4 (4 cols) -->
+                    <a href="/dashboard/makanan" class="md:col-span-4 feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="assets/catalog/recipe-mediterranean-salad.jpg" alt="Salad Sayuran Mediterania Segar" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-[11px] font-bold text-white">Makan Siang</span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Salad Sayuran Mediterania Segar</h3>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Sayuran renyah, buah zaitun, keju feta rendah lemak, dan dressing lemon herb segar.</p>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-100">
+                                <span class="text-[#007789]">310 kkal &middot; 12 mnt</span>
+                                <span class="text-slate-700 group-hover:translate-x-1 transition-transform">Lihat &rarr;</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 5 (4 cols) -->
+                    <a href="/dashboard/makanan" class="md:col-span-4 feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="3">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="assets/catalog/recipe-mango-smoothie.jpg" alt="Smoothie Mangga & Bayam Penuh Energi" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-[11px] font-bold text-white">Sarapan</span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Smoothie Mangga &amp; Bayam Energi</h3>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Smoothie hijau kaya vitamin, paduan mangga manis tropis dan bayam segar.</p>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-100">
+                                <span class="text-[#007789]">245 kkal &middot; 8 mnt</span>
+                                <span class="text-slate-700 group-hover:translate-x-1 transition-transform">Lihat &rarr;</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. RUTINITAS LATIHAN EFEKTIF (#latihan) -->
+        <section id="latihan" class="py-24 bg-white relative scroll-mt-20">
+            <div class="max-w-[1200px] mx-auto px-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+                    <div class="max-w-[620px] space-y-3">
+                        <span class="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/70 text-[#007789] uppercase tracking-wider">
+                            03 &middot; Program Kebugaran 7 Hari
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                            Rutinitas Latihan <span class="font-serif-accent text-[#007789] font-normal">Efektif</span>
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
+                            Dari yoga pagi hingga kardio HIIT, temukan program latihan terstruktur yang sesuai jadwal dan target kebugaran Anda.
+                        </p>
+                    </div>
+                    <a href="/dashboard/latihan"
+                        class="glass-surface inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-extrabold text-[#007789] hover:-translate-y-0.5 transition-all shrink-0">
+                        Buka Jadwal Lengkap &rarr;
+                    </a>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-7">
+                    <!-- Exercise 1 -->
+                    <a href="/dashboard/latihan" class="feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="1">
+                        <div class="relative h-56 overflow-hidden">
+                            <img src="assets/catalog/exercise-yoga-flow.jpg" alt="Yoga Flow Pagi Hari" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/92 text-[11px] font-bold text-[#005a69]">Fleksibilitas</span>
+                            <span class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-950/80 text-[11px] font-mono-tech font-bold text-white">25 Menit &middot; Pemula</span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Yoga Flow Pagi Hari</h3>
+                                <p class="text-sm text-slate-500 mt-2 leading-relaxed">Awali hari dengan sesi yoga vinyasa untuk meningkatkan fleksibilitas, keseimbangan, dan ketenangan pikiran.</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                                Mulai Yoga &rarr;
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Exercise 2 -->
+                    <a href="/dashboard/latihan" class="feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="2">
+                        <div class="relative h-56 overflow-hidden">
+                            <img src="assets/catalog/exercise-hiit-strength.jpg" alt="Latihan Kekuatan Tubuh Bagian Atas" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/92 text-[11px] font-bold text-[#005a69]">Kekuatan</span>
+                            <span class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-950/80 text-[11px] font-mono-tech font-bold text-white">30 Menit &middot; Menengah</span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Latihan Kekuatan Tubuh Atas</h3>
+                                <p class="text-sm text-slate-500 mt-2 leading-relaxed">Program 30 menit untuk memperkuat otot dada, punggung, bahu, dan lengan secara terkontrol di rumah.</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                                Coba Latihan &rarr;
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Exercise 3 -->
+                    <a href="/dashboard/latihan" class="feature-glass-card p-0 overflow-hidden group flex flex-col" data-reveal data-reveal-delay="3">
+                        <div class="relative h-56 overflow-hidden">
+                            <img src="assets/catalog/exercise-hiit-cardio.jpg" alt="Latihan Kardio HIIT 20 Menit" loading="lazy" decoding="async"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-amber-300/95 text-[11px] font-bold text-slate-900">Kardio HIIT</span>
+                            <span class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-950/80 text-[11px] font-mono-tech font-bold text-white">20 Menit &middot; ~280 kkal</span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-[#007789] transition-colors">Latihan Kardio HIIT 20 Menit</h3>
+                                <p class="text-sm text-slate-500 mt-2 leading-relaxed">Sesi HIIT singkat namun intens untuk membakar kalori maksimal dan meningkatkan daya tahan jantung.</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#007789]">
+                                Coba HIIT &rarr;
+                            </span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. STUDIO KALKULATOR BMI & KALORI INTERAKTIF (#kalkulator) -->
+        <section id="kalkulator" class="kalkulator-spatial py-24 text-white scroll-mt-20">
+            <div class="relative z-10 max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-5 space-y-5" data-reveal>
+                    <span class="inline-flex items-center gap-2 text-[11px] font-mono-tech font-bold px-3.5 py-1.5 rounded-full bg-[#ffbf20]/15 border border-[#ffbf20]/35 text-[#ffd666] uppercase tracking-wider">
+                        04 &middot; Simulasi Biometrik Cepat
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                        Cek BMI &amp; Kebutuhan <span class="font-serif-accent text-[#5eead4] font-normal">Kalori Harianmu</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-300/85 leading-relaxed">
+                        Uji langsung perhitungan Indeks Massa Tubuh dan kebutuhan energi harian (TDEE) berbasis rumus Mifflin-St Jeor, lalu simpan riwayatnya di ruang akun Sehatin Anda.
+                    </p>
+                    <ul class="space-y-3 text-sm text-slate-200 pt-2">
+                        <li class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 grid place-items-center text-xs font-bold">✓</span>
+                            Klasifikasi BMI standar WHO dengan spektrum visual real-time
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 grid place-items-center text-xs font-bold">✓</span>
+                            Estimasi kalori harian adaptif sesuai tingkat aktivitas
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 grid place-items-center text-xs font-bold">✓</span>
+                            Masuk untuk merekam riwayat perkembangan BMI &amp; TDEE
+                        </li>
+                    </ul>
+                    <div class="pt-2">
+                        <a href="/dashboard/bmi"
+                            class="btn-gloss-amber inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs font-extrabold">
+                            Simpan Riwayat di Dashboard &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Glass Calculator Studio Card -->
+                <div class="lg:col-span-7" data-reveal data-reveal-delay="2">
+                    <div class="glass-surface bg-white/95 text-slate-900 rounded-[30px] p-6 sm:p-8 shadow-2xl space-y-5">
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-200/80">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Kalkulator BMI &amp; Kalori</h3>
+                                <p class="text-xs text-slate-500">Masukkan data tubuh Anda lalu tekan hitung</p>
+                            </div>
+                            <span class="font-mono-tech text-[11px] font-bold px-3 py-1 rounded-full bg-teal-50 text-[#007789] border border-teal-200/70">WHO &middot; TDEE</span>
+                        </div>
+
+                        <form id="bmi-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="calc-tinggi" class="block text-xs font-bold text-slate-600 mb-1.5">Tinggi Badan (cm)</label>
+                                    <input type="number" id="calc-tinggi" value="170" min="80" max="250" required placeholder="Contoh: 170"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/90 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
+                                </div>
+
+                                <div>
+                                    <label for="calc-berat" class="block text-xs font-bold text-slate-600 mb-1.5">Berat Badan (kg)</label>
+                                    <input type="number" id="calc-berat" value="65" min="20" max="300" required placeholder="Contoh: 65"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/90 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="calc-usia" class="block text-xs font-bold text-slate-600 mb-1.5">Usia (Tahun)</label>
+                                    <input type="number" id="calc-usia" value="22" min="10" max="120" required placeholder="Contoh: 22"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/90 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
+                                </div>
+
+                                <div>
+                                    <label for="calc-aktivitas" class="block text-xs font-bold text-slate-600 mb-1.5">Tingkat Aktivitas</label>
+                                    <select id="calc-aktivitas"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/90 text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#007789] focus:bg-white transition-all">
+                                        <option value="1.2">Sangat Jarang Olahraga</option>
+                                        <option value="1.375">Olahraga Ringan (1–3x / Minggu)</option>
+                                        <option value="1.55" selected>Aktif Sedang (3–5x / Minggu)</option>
+                                        <option value="1.725">Sangat Aktif (6–7x / Minggu)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="btn-gloss-petrol w-full py-3.5 rounded-2xl font-extrabold text-sm cursor-pointer">
+                                Hitung BMI &amp; Kebutuhan Kalori
+                            </button>
+                        </form>
+
+                        <!-- Live Result Display -->
+                        <div id="bmi-result-box" class="rounded-2xl bg-gradient-to-br from-[#effaf9] to-white border border-teal-200/70 p-5 space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Skor BMI Anda</p>
+                                    <div class="flex items-center gap-2.5 mt-1">
+                                        <span id="res-bmi-value" class="font-mono-tech text-3xl font-extrabold text-[#007789]">22.5</span>
+                                        <span id="res-bmi-badge" class="result-badge badge-ideal">Ideal</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Target Kalori (TDEE)</p>
+                                    <p id="res-kalori-value" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">2.492 <span class="text-xs font-sans font-semibold text-slate-500">kkal</span></p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="bmi-spectrum">
+                                    <div id="res-bmi-needle" class="bmi-needle" style="left: 44%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-2">
+                                    <span>&lt;18.5 Kurang</span>
+                                    <span>18.5–24.9 Ideal</span>
+                                    <span>25–29.9 Berlebih</span>
+                                    <span>&ge;30 Obesitas</span>
+                                </div>
+                            </div>
+
+                            <p id="res-bmi-advice" class="text-xs text-slate-600 leading-relaxed">
+                                Berat badan Anda berada pada kategori ideal! Pertahankan rutinitas olahraga 3–5 kali seminggu dan konsumsi nutrisi seimbang.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. CLOSING CTA BANNER (#gabung) -->
+        <section id="gabung" class="py-24 px-6 bg-white scroll-mt-20">
+            <div class="max-w-[1160px] mx-auto rounded-[34px] relative overflow-hidden p-10 sm:p-16 text-center text-white shadow-2xl"
+                style="background: radial-gradient(circle at 18% 15%, rgba(94, 234, 212, 0.3), transparent 45%), radial-gradient(circle at 86% 85%, rgba(255, 191, 32, 0.25), transparent 44%), linear-gradient(135deg, #041d25 0%, #005a69 52%, #007789 100%);"
+                data-reveal>
+                <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-mono-tech font-bold uppercase tracking-wider text-teal-100">
+                        Mulai Hari Ini · Gratis
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Siap Mengubah <span class="font-serif-accent text-[#7fece1] font-normal">Hidup Anda?</span>
+                    </h2>
+                    <p class="text-base sm:text-lg text-teal-50/90 leading-relaxed">
+                        Bergabunglah dengan Sehatin hari ini dan dapatkan akses penuh ke kalkulator BMI &amp; kalori tersimpan, program latihan 7 hari, serta koleksi resep sehat pilihan.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3.5 pt-2">
+                        <a href="/register"
+                            class="btn-gloss-amber inline-flex items-center gap-2 px-8 py-4 rounded-2xl text-sm font-extrabold">
+                            Daftar &amp; Mulai Sekarang
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
+                        </a>
+                        <a href="/login"
+                            class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 transition-all">
+                            Sudah Punya Akun? Masuk
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-slate-900 text-slate-400 py-16 border-t border-slate-800">
-        <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-            <div>
-                <strong class="text-xl font-bold text-white">Sehatin</strong>
-                <p class="mt-3 text-xs text-slate-400 leading-relaxed">Website penyedia rencana kesehatan harian,
-                    kalkulator BMI &amp; kalori harian sesuai kondisi tubuh dan waktu luang pengguna.</p>
+    <!-- 7. FOOTER MODERN -->
+    <footer class="bg-[#04131a] text-slate-400 pt-20 pb-12 border-t border-teal-900/50">
+        <div class="max-w-[1200px] mx-auto px-6">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-14 border-b border-slate-800/80">
+                <div class="space-y-4">
+                    <a href="#hero" class="inline-flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#007789] via-[#14b8c4] to-[#5eead4] grid place-items-center">
+                            <img src="assets/Sehatin.svg" alt="Logo Sehatin" class="w-6 h-6 object-contain">
+                        </span>
+                        <span class="text-xl font-extrabold text-white tracking-tight">Sehatin</span>
+                    </a>
+                    <p class="text-sm leading-relaxed text-slate-400">
+                        Membantu Anda mencapai versi terbaik diri Anda melalui kesehatan, nutrisi seimbang, dan kebugaran yang berkelanjutan.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-white mb-4">Navigasi</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#fitur" class="hover:text-[#5eead4] transition-colors">Fitur Utama</a></li>
+                        <li><a href="#resep" class="hover:text-[#5eead4] transition-colors">Resep Sehat</a></li>
+                        <li><a href="#latihan" class="hover:text-[#5eead4] transition-colors">Program Latihan</a></li>
+                        <li><a href="#kalkulator" class="hover:text-[#5eead4] transition-colors">Kalkulator BMI</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-white mb-4">Ruang Member</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="/welcome" class="hover:text-[#5eead4] transition-colors">Dashboard Beranda</a></li>
+                        <li><a href="/dashboard/bmi" class="hover:text-[#5eead4] transition-colors">Riwayat BMI</a></li>
+                        <li><a href="/dashboard/kalori" class="hover:text-[#5eead4] transition-colors">Target Kalori Harian</a></li>
+                        <li><a href="/dashboard/favorit" class="hover:text-[#5eead4] transition-colors">Favorit Saya</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-white mb-4">Informasi &amp; Legal</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="/privacy-policy" class="hover:text-[#5eead4] transition-colors">Kebijakan Privasi</a></li>
+                        <li><a href="/sk" class="hover:text-[#5eead4] transition-colors">Syarat &amp; Ketentuan</a></li>
+                        <li><a href="/contact" class="hover:text-[#5eead4] transition-colors">Hubungi Kami</a></li>
+                    </ul>
+                </div>
             </div>
-            <div>
-                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Navigasi</h4>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="#hero" class="hover:text-amber-400 transition-colors">Beranda</a></li>
-                    <li><a href="#fitur" class="hover:text-amber-400 transition-colors">Fitur Utama</a></li>
-                    <li><a href="#program-api" class="hover:text-amber-400 transition-colors">Program API</a></li>
-                    <li><a href="#kalkulator" class="hover:text-amber-400 transition-colors">Kalkulator BMI &amp;
-                            Kalori</a></li>
-                    <li><a href="#statistik" class="hover:text-amber-400 transition-colors">Statistik Dampak</a></li>
-                    <li><a href="#agenda" class="hover:text-amber-400 transition-colors">Rekomendasi Menu Sehat</a></li>
-                    <li><a href="#tentang" class="hover:text-amber-400 transition-colors">Tentang Sehatin</a></li>
-                    <li><a href="/login" class="hover:text-amber-400 transition-colors">Masuk Akun</a></li>
-                    <li><a href="/register" class="hover:text-amber-400 transition-colors">Registrasi Baru</a></li>
-                    <li><a href="/welcome" class="hover:text-amber-400 transition-colors">Ruang Sambutan</a></li>
-                    <li><a href="/programs" class="hover:text-amber-400 transition-colors">Kelola Program</a></li>
-                </ul>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 Sehatin. Semua Hak Dilindungi.</p>
+                <p>Hidup Sehat, Mulai Dari Sini.</p>
             </div>
-            <div>
-                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Fitur</h4>
-                <ul class="space-y-2 text-xs">
-                    <li>Hitung Indeks Massa Tubuh (BMI)</li>
-                    <li>Estimasi Kalori Harian (TDEE)</li>
-                    <li>Panduan Latihan Fisik</li>
-                    <li>Rekomendasi Makanan Sehat</li>
-                    <li>Daily Plan Adaptif</li>
-                </ul>
-            </div>
-            <div>
-                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Kontak</h4>
-                <p class="text-xs text-slate-400 mb-1">Email: halo@sehatin.id</p>
-                <p class="text-xs text-slate-400">Komunitas: @sehatin.id</p>
-            </div>
-        </div>
-        <div class="text-center border-t border-slate-800 pt-6 text-xs text-slate-500">
-            <p>&copy; 2026 Sehatin — Web Interface (Sprint 02 Final: Transisi ke Tailwind CSS).</p>
         </div>
     </footer>
+
 </body>
 
 </html>

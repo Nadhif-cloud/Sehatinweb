@@ -1,20 +1,20 @@
 @extends('layouts.auth')
 
-@section('title', 'Masuk ke Ruang Sehatin')
+@section('title', 'Masuk ke Akun Sehatin')
 
 @section('showcase_headline')
-    Ritme hidup sehat berawal dari <em>data tubuh yang terukur.</em>
+    Ritme hidup sehat berawal dari <em>langkah kecil yang terukur.</em>
 @endsection
 
 @section('showcase_lead')
-    Masuk ke akun Sehatin Anda untuk mengakses ruang sambutan personal, mengelola katalog program kesehatan, serta memperoleh token autentikasi JWT untuk REST API.
+    Masuk ke ruang personal Sehatin untuk memantau riwayat BMI, menghitung kebutuhan kalori harian, mengikuti jadwal latihan mingguan, serta menyimpan resep sehat favorit Anda.
 @endsection
 
 @section('content')
-    <p class="atelier-eyebrow">AUTENTIKASI PENGGUNA · SPRINT 09</p>
+    <p class="atelier-eyebrow">RUANG PERSONAL SEHATIN</p>
     <h2 class="atelier-title">Selamat datang kembali</h2>
     <p class="atelier-subtitle">
-        Masukkan kredensial akun Anda. Setelah berhasil masuk, Anda akan diarahkan ke Halaman Selamat Datang terlebih dahulu.
+        Lanjutkan perjalanan kesehatan Anda. Masuk untuk membuka beranda personal dan seluruh fitur Sehatin.
     </p>
 
     @if (session('status'))
@@ -114,10 +114,13 @@
 
     <div class="demo-credential-box">
         <div class="demo-credential-meta">
-            <p class="demo-credential-title">Akun Pengujian Modul (Task 01–03)</p>
-            <p class="demo-credential-code">user@example.com &middot; password</p>
+            <p class="demo-credential-title">Coba Langsung dengan Akun Demo</p>
+            <p class="demo-credential-code">User: user@example.com &middot; Admin: admin@sehatin.id</p>
         </div>
-        <button type="button" id="fill-demo-btn" class="btn-demo-fill">Isi Otomatis</button>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="fill-demo-btn" class="btn-demo-fill">User</button>
+            <button type="button" id="fill-admin-btn" class="btn-demo-fill">Admin</button>
+        </div>
     </div>
 
     <p class="atelier-footer-note">
@@ -136,16 +139,17 @@
         });
 
         const fillDemoBtn = document.getElementById('fill-demo-btn');
-        if (fillDemoBtn) {
-            fillDemoBtn.addEventListener('click', () => {
-                const emailInput = document.getElementById('email');
-                const passwordInput = document.getElementById('password');
-                if (emailInput && passwordInput) {
-                    emailInput.value = 'user@example.com';
-                    passwordInput.value = 'password';
-                    emailInput.focus();
-                }
-            });
-        }
+        const fillAdminBtn = document.getElementById('fill-admin-btn');
+        const fillCredentials = (emailVal) => {
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            if (emailInput && passwordInput) {
+                emailInput.value = emailVal;
+                passwordInput.value = 'password';
+                emailInput.focus();
+            }
+        };
+        fillDemoBtn?.addEventListener('click', () => fillCredentials('user@example.com'));
+        fillAdminBtn?.addEventListener('click', () => fillCredentials('admin@sehatin.id'));
     </script>
 @endpush

@@ -9,54 +9,58 @@ use Illuminate\Support\Facades\Storage;
 class ProgramSeeder extends Seeder
 {
     /**
-     * Isi data awal program Sehatin sekaligus menyalin gambar contoh ke storage disk public.
+     * Isi katalog program resmi Sehatin beserta foto editorial konsisten di storage disk public.
      */
     public function run(): void
     {
         $items = [
             [
-                'nama' => 'Program Olahraga',
-                'deskripsi' => 'Rangkaian latihan untuk menjaga kebugaran tubuh.',
-                'asset' => 'workout_routine_feature.jpg',
+                'nama' => 'Program Latihan 7 Hari',
+                'deskripsi' => 'Jadwal kebugaran terstruktur dari Senin hingga Minggu mencakup kekuatan, kardio HIIT, dan yoga flow lengkap dengan Live Timer.',
+                'source' => 'catalog/exercise-hiit-strength.jpg',
+                'target' => 'program-latihan-7-hari.jpg',
             ],
             [
-                'nama' => 'Rekomendasi Menu Sehat',
-                'deskripsi' => 'Pilihan resep sehat lengkap dengan bahan, kalori, dan waktu memasak.',
-                'asset' => 'healthy_food_feature.jpg',
+                'nama' => 'Inspirasi Menu Sehat',
+                'deskripsi' => 'Koleksi resep bergizi untuk sarapan, makan siang, makan malam, dan camilan lengkap dengan rincian kalori serta makronutrisi.',
+                'source' => 'catalog/recipe-smoothie-bowl.jpg',
+                'target' => 'inspirasi-menu-sehat.jpg',
             ],
             [
-                'nama' => 'Kalkulator BMI',
-                'deskripsi' => 'Hitung indeks massa tubuh berdasarkan tinggi dan berat badan.',
-                'asset' => 'bmi_calculator_feature.jpg',
+                'nama' => 'Analisis BMI & Kalori Harian',
+                'deskripsi' => 'Pemantauan Indeks Massa Tubuh standar WHO, grafik tren progres berkala, serta estimasi kebutuhan kalori TDEE Mifflin-St Jeor.',
+                'source' => 'catalog/recipe-avocado-salad.jpg',
+                'target' => 'analisis-bmi-kalori.jpg',
             ],
             [
-                'nama' => 'Agenda Harian',
-                'deskripsi' => 'Rencana aktivitas harian untuk membantu membangun kebiasaan sehat.',
-                'asset' => 'daily_plan_feature.jpg',
+                'nama' => 'Yoga & Pemulihan Aktif',
+                'deskripsi' => 'Rangkaian peregangan, vinyasa yoga pagi, dan kontrol pernapasan untuk menjaga fleksibilitas sendi serta pemulihan otot.',
+                'source' => 'catalog/exercise-yoga-flow.jpg',
+                'target' => 'yoga-pemulihan-aktif.jpg',
+            ],
+            [
+                'nama' => 'Kardio HIIT & Pembakaran Lemak',
+                'deskripsi' => 'Sesi interval 20 menit intensitas terukur untuk meningkatkan daya tahan jantung dan membakar kalori optimal di rumah.',
+                'source' => 'catalog/exercise-hiit-cardio.jpg',
+                'target' => 'kardio-hiit-fatburn.jpg',
             ],
         ];
 
         foreach ($items as $item) {
-            // Salin gambar bawaan Sehatin ke storage/app/public/programs agar memiliki path storage nyata.
-            $relativePath = 'programs/'.$item['asset'];
-            $sourceFile = public_path('assets/'.$item['asset']);
+            $relativePath = 'programs/'.$item['target'];
+            $sourceFile = public_path('assets/'.$item['source']);
 
-            if (is_file($sourceFile) && ! Storage::disk('public')->exists($relativePath)) {
+            if (is_file($sourceFile)) {
                 Storage::disk('public')->put($relativePath, file_get_contents($sourceFile));
             }
 
-            $program = Program::firstOrCreate(
+            Program::query()->updateOrCreate(
                 ['nama' => $item['nama']],
                 [
                     'deskripsi' => $item['deskripsi'],
                     'image' => is_file($sourceFile) ? $relativePath : null,
                 ],
             );
-
-            // Lengkapi kolom image pada data lama yang belum memiliki gambar.
-            if ($program->image === null && is_file($sourceFile)) {
-                $program->update(['image' => $relativePath]);
-            }
         }
     }
 }

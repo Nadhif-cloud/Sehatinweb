@@ -1,20 +1,20 @@
 @extends('layouts.auth')
 
-@section('title', 'Registrasi Akun Baru')
+@section('title', 'Daftar Akun Sehatin')
 
 @section('showcase_headline')
     Bangun kebiasaan sehat yang <em>selaras dengan waktumu.</em>
 @endsection
 
 @section('showcase_lead')
-    Daftarkan akun Sehatin Anda dalam hitungan detik untuk menyimpan preferensi, mengelola daftar program kesehatan, dan mendapatkan akses token JWT secara otomatis.
+    Buat akun Sehatin dalam hitungan detik untuk menyimpan riwayat BMI, target kalori harian, jadwal latihan mingguan, dan inspirasi makanan sehat pilihan Anda.
 @endsection
 
 @section('content')
-    <p class="atelier-eyebrow">REGISTRASI ANGGOTA BARU</p>
+    <p class="atelier-eyebrow">MULAI PERJALANAN SEHAT</p>
     <h2 class="atelier-title">Buat akun Sehatin</h2>
     <p class="atelier-subtitle">
-        Lengkapi profil singkat di bawah ini. Anda akan langsung diarahkan menuju Halaman Selamat Datang setelah pendaftaran selesai.
+        Hanya butuh beberapa detik untuk membuka seluruh fitur kesehatan personal Anda.
     </p>
 
     @if ($errors->any())
@@ -73,7 +73,7 @@
                     type="email"
                     class="auth-input @error('email') is-invalid @enderror"
                     value="{{ old('email') }}"
-                    placeholder="nama@kampus.ac.id"
+                    placeholder="nama@email.com"
                     autocomplete="email"
                     required
                 >
@@ -156,7 +156,7 @@
         </div>
 
         <button type="submit" class="btn-auth-submit">
-            <span>Buat Akun &amp; Lanjut ke Ruang Sambutan</span>
+            <span>Buat Akun &amp; Mulai Sehat</span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>

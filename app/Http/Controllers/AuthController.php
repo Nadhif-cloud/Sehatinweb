@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\JwtAuthenticationException;
+use App\Models\Exercise;
 use App\Models\Program;
+use App\Models\Recipe;
 use App\Models\User;
+use App\Models\WaterLog;
 use App\Services\JwtService;
+use App\Services\SmartPlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,12 +18,13 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 /**
- * Menangani alur Login, Registrasi, Logout, dan Halaman Selamat Datang (Welcome Hub) pada web.
+ * Menangani alur Login, Registrasi, Logout, dan Halaman Selamat Datang / Dashboard Beranda Sehatin.
  */
 class AuthController extends Controller
 {
     public function __construct(
         private readonly JwtService $jwtService,
+        private readonly SmartPlanService $smartPlanService,
     ) {}
 
     public function showLogin(): View
@@ -60,7 +65,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('welcome')
-            ->with('auth_success', 'Autentikasi berhasil! Sesi web dan token JWT Anda kini aktif.');
+            ->with('auth_success', 'Selamat datang kembali di Sehatin! Ruang kesehatan personal Anda siap digunakan.');
     }
 
     public function showRegister(): View
@@ -99,11 +104,11 @@ class AuthController extends Controller
 
         return redirect()
             ->route('welcome')
-            ->with('auth_success', 'Akun berhasil dibuat! Selamat bergabung di ekosistem kesehatan Sehatin.');
+            ->with('auth_success', 'Akun berhasil dibuat! Selamat memulai perjalanan sehat Anda bersama Sehatin.');
     }
 
     /**
-     * Halaman Selamat Datang khusus setelah login/registrasi (tidak langsung ke landing page).
+     * Halaman Selamat Datang / Beranda Dashboard setelah login & registrasi.
      */
     public function welcome(Request $request): View
     {
@@ -127,6 +132,93 @@ class AuthController extends Controller
         }
 
         $programs = Program::query()->orderBy('id')->get();
+        $latestBmi = $user->bmiHistories()->first();
+        $latestCalorie = $user->calorieHistories()->first();
+        $favoriteCount = $user->favorites()->count();
+
+        $goalOverride = $request->query('goal');
+        $variant = max(0, (int) $request->query('variant', 0));
+        $smartPlan = $this->smartPlanService->buildForUser(
+            $user,
+            is_string($goalOverride) ? $goalOverride : null,
+            $variant,
+        );
+
+        $waterLog = WaterLog::query()->firstOrCreate(
+            ['user_id' => $user->id, 'log_date' => now()->toDateString()],
+            ['glasses' => 0, 'target_glasses' => 8],
+        );
+
+        $bmiTrend = $user->bmiHistories()->limit(8)->get()->reverse()->values();
+
+        $todayDay = (int) now()->isoWeekday();
+        $todayExercises = Exercise::query()
+            ->where('day_of_week', $todayDay === 7 ? 1 : $todayDay)
+            ->orderBy('id')
+            ->limit(2)
+            ->get();
+
+        $featuredRecipes = Recipe::query()->orderBy('id')->limit(3)->get();
+
+        // Gabungkan aktivitas terbaru pengguna (Latihan selesai, BMI, Kalori, Favorit)
+        $activities = collect();
+
+        foreach ($user->workoutSessions()->with('exercise')->limit(3)->get() as $session) {
+            if ($session->exercise) {
+                $activities->push([
+                    'type' => 'workout',
+                    'title' => "Menyelesaikan Latihan: {$session->exercise->name}",
+                    'meta' => "{$session->duration_minutes} menit · ~{$session->calories_burned} kkal terbakar",
+                    'url' => route('dashboard.exercises.show', $session->exercise),
+                    'time' => $session->completed_at,
+                ]);
+            }
+        }
+
+        foreach ($user->bmiHistories()->limit(3)->get() as $bmi) {
+            $activities->push([
+                'type' => 'bmi',
+                'title' => "Menghitung BMI: {$bmi->bmi_value} ({$bmi->category})",
+                'meta' => "{$bmi->weight} kg · {$bmi->height} cm",
+                'url' => route('dashboard.bmi'),
+                'time' => $bmi->created_at,
+            ]);
+        }
+
+        foreach ($user->calorieHistories()->limit(3)->get() as $cal) {
+            $activities->push([
+                'type' => 'calorie',
+                'title' => "Target Kalori Harian: " . number_format($cal->tdee, 0, ',', '.') . ' kkal',
+                'meta' => 'BMR ' . number_format($cal->bmr, 0, ',', '.') . ' kkal/hari',
+                'url' => route('dashboard.calorie'),
+                'time' => $cal->created_at,
+            ]);
+        }
+
+        foreach ($user->favorites()->with(['exercise', 'recipe'])->limit(3)->get() as $fav) {
+            if ($fav->recipe) {
+                $activities->push([
+                    'type' => 'favorite',
+                    'title' => "Menyimpan Resep: {$fav->recipe->name}",
+                    'meta' => "{$fav->recipe->category} · {$fav->recipe->calories} kkal",
+                    'url' => route('dashboard.recipes.show', $fav->recipe),
+                    'time' => $fav->created_at,
+                ]);
+            } elseif ($fav->exercise) {
+                $activities->push([
+                    'type' => 'favorite',
+                    'title' => "Menyimpan Latihan: {$fav->exercise->name}",
+                    'meta' => "{$fav->exercise->category} · {$fav->exercise->duration_minutes} menit",
+                    'url' => route('dashboard.exercises.show', $fav->exercise),
+                    'time' => $fav->created_at,
+                ]);
+            }
+        }
+
+        $recentActivities = $activities
+            ->sortByDesc('time')
+            ->take(5)
+            ->values();
 
         return view('auth.welcome', [
             'user' => $user,
@@ -134,6 +226,16 @@ class AuthController extends Controller
             'jwtPayload' => $payload,
             'jwtTtl' => $this->jwtService->getTtl(),
             'programs' => $programs,
+            'latestBmi' => $latestBmi,
+            'latestCalorie' => $latestCalorie,
+            'favoriteCount' => $favoriteCount,
+            'todayExercises' => $todayExercises,
+            'featuredRecipes' => $featuredRecipes,
+            'recentActivities' => $recentActivities,
+            'todayDayName' => DashboardController::DAYS[$todayDay]['name'] ?? 'Hari Ini',
+            'smartPlan' => $smartPlan,
+            'waterLog' => $waterLog,
+            'bmiTrend' => $bmiTrend,
         ]);
     }
 
@@ -150,11 +252,11 @@ class AuthController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('status', 'Anda telah keluar dengan aman dan token JWT sesi ini telah dinonaktifkan.');
+            ->with('status', 'Anda telah keluar dengan aman dari akun Sehatin.');
     }
 
     /**
-     * Endpoint ringan bagi halaman statis sehatin.html untuk menyesuaikan tombol navigasi.
+     * Endpoint ringan bagi halaman landing untuk menyelaraskan tombol navigasi.
      */
     public function status(Request $request): JsonResponse
     {
@@ -176,6 +278,11 @@ class AuthController extends Controller
                 'email' => $user->email,
             ],
             'welcome_url' => route('welcome'),
+            'bmi_url' => route('dashboard.bmi'),
+            'calorie_url' => route('dashboard.calorie'),
+            'exercises_url' => route('dashboard.exercises'),
+            'recipes_url' => route('dashboard.recipes'),
+            'favorites_url' => route('dashboard.favorites'),
             'programs_url' => route('programs.index'),
             'logout_url' => route('logout'),
             'csrf_token' => csrf_token(),

@@ -5,9 +5,9 @@
 @section('content')
     <div class="page-heading">
         <div>
-            <p class="eyebrow">SEHATIN · PROGRAM &amp; FILE MANAGEMENT</p>
+            <p class="eyebrow">SEHATIN · KATALOG PROGRAM KESEHATAN</p>
             <h1>Kelola Program Sehatin</h1>
-            <p class="muted">Kelola program kesehatan beserta aset gambar yang tersimpan di storage Laravel.</p>
+            <p class="muted">Tambah, perbarui, atau kelola katalog program kesehatan beserta gambar ilustrasinya.</p>
         </div>
         <a class="button button-primary" href="{{ route('programs.create') }}">+ Tambah Program</a>
     </div>
@@ -20,7 +20,7 @@
         <div class="panel-heading">
             <div>
                 <h2>Daftar Program</h2>
-                <p class="muted">Metadata dan path tersimpan di tabel <code>programs</code>, sedangkan file gambar berada di <code>storage/app/public/programs</code>.</p>
+                <p class="muted">Semua program kesehatan aktif yang tersedia untuk pengguna Sehatin.</p>
             </div>
             <span class="count-badge">{{ $programs->count() }} program</span>
         </div>
@@ -64,9 +64,6 @@
                             </td>
                             <td>
                                 <div class="program-name">{{ $program->nama }}</div>
-                                @if ($program->image)
-                                    <code class="program-path-badge">{{ $program->image }}</code>
-                                @endif
                             </td>
                             <td>{{ $program->deskripsi }}</td>
                             <td>

@@ -19,7 +19,7 @@ class ProgramFileUploadTest extends TestCase
     public function test_valid_image_is_stored_in_public_disk_path_saved_in_database_and_displayed(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $file = UploadedFile::fake()->image('senam-pagi.jpg', 800, 600)->size(1200);
 
@@ -57,7 +57,7 @@ class ProgramFileUploadTest extends TestCase
     public function test_upload_fails_when_image_is_missing(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $response = $this->actingAs($user)->post(route('programs.store'), [
             'nama' => 'Program Tanpa Gambar',
@@ -74,7 +74,7 @@ class ProgramFileUploadTest extends TestCase
     public function test_upload_fails_when_file_is_pdf_instead_of_image(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $pdf = UploadedFile::fake()->create('panduan-sehat.pdf', 500, 'application/pdf');
 
@@ -94,7 +94,7 @@ class ProgramFileUploadTest extends TestCase
     public function test_upload_fails_when_image_exceeds_2048_kb(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $largeImage = UploadedFile::fake()->image('foto-besar.jpg')->size(3072);
 
@@ -114,7 +114,7 @@ class ProgramFileUploadTest extends TestCase
     public function test_existing_crud_update_and_delete_manage_storage_files_properly(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $oldPath = UploadedFile::fake()->image('lama.jpg')->store('programs', 'public');
         $program = Program::create([

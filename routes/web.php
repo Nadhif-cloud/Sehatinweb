@@ -1,16 +1,24 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProgramController;
 use Illuminate\Support\Facades\Route;
 
-// Arahkan halaman utama ke halaman landing Sehatin.
+// Halaman utama landing Sehatin.
 Route::redirect('/', '/sehatin.html')->name('home');
 
-// Status sesi ringan untuk sinkronisasi navbar pada halaman landing statis sehatin.html.
+// Status sesi ringan untuk sinkronisasi navbar pada halaman landing sehatin.html.
 Route::get('/auth/status', [AuthController::class, 'status'])->name('auth.status');
 
-// Sediakan konfigurasi program dalam format JSON untuk halaman utama.
+// Halaman informasi publik (Kontak, Kebijakan Privasi, Syarat & Ketentuan).
+Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
+Route::post('/contact', [PageController::class, 'sendContact'])->name('pages.contact.send');
+Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
+Route::get('/sk', [PageController::class, 'terms'])->name('pages.terms');
+
+// Konfigurasi program dalam format JSON untuk kompatibilitas halaman utama.
 Route::get('/data/program.json', function () {
     $path = base_path('data/program.json');
     abort_unless(is_file($path), 404);
@@ -28,11 +36,44 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
-// Route terproteksi setelah user berhasil login (diarahkan ke Halaman Selamat Datang terlebih dahulu).
+// Route terproteksi setelah user berhasil login (Halaman Selamat Datang & Ruang Kesehatan Sehatin).
 Route::middleware('auth')->group(function () {
     Route::get('/welcome', [AuthController::class, 'welcome'])->name('welcome');
+    Route::redirect('/dashboard', '/welcome')->name('dashboard.home');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Buat route CRUD program: daftar, tambah, lihat, edit, perbarui, dan hapus.
-    Route::resource('programs', ProgramController::class);
+    // Fitur Utama Sehatin (Kalkulator BMI, Kalori, Latihan Mingguan, Resep Sehat, Favorit, Pengaturan).
+    Route::prefix('dashboard')->name('dashboard.')->group(function () {
+        Route::get('/bmi', [DashboardController::class, 'bmi'])->name('bmi');
+        Route::post('/bmi', [DashboardController::class, 'storeBmi'])->name('bmi.store');
+        Route::delete('/bmi/{bmiHistory}', [DashboardController::class, 'deleteBmi'])->name('bmi.destroy');
+        Route::get('/bmi/{bmiHistory}', fn () => redirect()->route('dashboard.bmi'));
+
+        Route::get('/kalori', [DashboardController::class, 'calorie'])->name('calorie');
+        Route::post('/kalori', [DashboardController::class, 'storeCalorie'])->name('calorie.store');
+        Route::delete('/kalori/{calorieHistory}', [DashboardController::class, 'deleteCalorie'])->name('calorie.destroy');
+        Route::get('/kalori/{calorieHistory}', fn () => redirect()->route('dashboard.calorie'));
+
+        Route::get('/latihan', [DashboardController::class, 'exercises'])->name('exercises');
+        Route::get('/latihan/{exercise}', [DashboardController::class, 'exerciseShow'])->name('exercises.show');
+        Route::post('/latihan/{exercise}/selesai', [DashboardController::class, 'completeExercise'])->name('exercises.complete');
+
+        Route::post('/air', [DashboardController::class, 'updateWater'])->name('water.update');
+
+        Route::get('/makanan', [DashboardController::class, 'recipes'])->name('recipes');
+        Route::get('/makanan/{recipe}', [DashboardController::class, 'recipeShow'])->name('recipes.show');
+
+        Route::get('/favorit', [DashboardController::class, 'favorites'])->name('favorites');
+        Route::post('/favorit/toggle', [DashboardController::class, 'toggleFavorite'])->name('favorites.toggle');
+        Route::delete('/favorit/{favorite}', [DashboardController::class, 'destroyFavorite'])->name('favorites.destroy');
+
+        Route::get('/pengaturan', [DashboardController::class, 'settings'])->name('settings');
+        Route::put('/pengaturan/profile', [DashboardController::class, 'updateProfile'])->name('settings.profile');
+        Route::put('/pengaturan/password', [DashboardController::class, 'updatePassword'])->name('settings.password');
+    });
+
+    // Khusus Admin: CRUD Program Kesehatan + Upload Gambar (Storage).
+    Route::middleware('admin')->group(function () {
+        Route::resource('programs', ProgramController::class);
+    });
 });
