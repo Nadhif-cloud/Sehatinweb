@@ -5,9 +5,18 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProgramController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman utama landing Sehatin.
 Route::redirect('/', '/sehatin.html')->name('home');
+
+// Fallback penyajian file public storage untuk runtime edge/serverless yang tidak mendukung symlink.
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('storage.fallback');
 
 // Status sesi ringan untuk sinkronisasi navbar pada halaman landing sehatin.html.
 Route::get('/auth/status', [AuthController::class, 'status'])->name('auth.status');

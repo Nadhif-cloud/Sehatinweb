@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,9 +28,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Paksa skema HTTPS di produksi atau saat diakses lewat reverse proxy HTTPS (Render, Railway, ngrok).
+        // Paksa skema HTTPS di produksi atau saat diakses lewat reverse proxy HTTPS (Wasmer, Render, Railway, ngrok).
         if ($this->app->environment('production') || request()->header('X-Forwarded-Proto') === 'https') {
             URL::forceScheme('https');
+        }
+
+        // Auto-migrasi & seeder satu kali di lingkungan serverless/edge (seperti Wasmer Edge) saat database masih kosong.
+        if ($this->app->environment('production') && ! $this->app->runningInConsole()) {
+            $flagFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'sehatin_db_ready_'.md5((string) config('database.default').':'.(string) config('database.connections.'.config('database.default').'.database'));
+            if (! is_file($flagFile)) {
+                try {
+                    if (! Schema::hasTable('users') || ! Schema::hasTable('sessions')) {
+                        Artisan::call('migrate', ['--force' => true]);
+                        Artisan::call('db:seed', ['--force' => true]);
+                    } elseif (\App\Models\User::query()->count() === 0) {
+                        Artisan::call('db:seed', ['--force' => true]);
+                    }
+                    @file_put_contents($flagFile, (string) time());
+                } catch (\Throwable) {
+                    // Biarkan request berlanjut jika database masih dalam proses inisialisasi.
+                }
+            }
         }
 
         // Teruskan variabel folder temporary Windows (TEMP/TMP) ke child process `php artisan serve` agar upload file berjalan lancar.
