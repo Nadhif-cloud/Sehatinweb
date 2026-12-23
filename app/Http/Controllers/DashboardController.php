@@ -8,6 +8,7 @@ use App\Models\Exercise;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Models\UserFavorite;
+use App\Models\UserPersonalizationProfile;
 use App\Models\WaterLog;
 use App\Models\WorkoutSession;
 use App\Services\SmartPlanService;
@@ -507,6 +508,10 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        $profile = $user->personalizationProfile()->first();
+        $completion = $profile
+            ? $profile->completionSummary()
+            : ['filled' => 0, 'total' => 6, 'has_any' => false];
 
         return view('dashboard.settings', [
             'user' => $user,
@@ -515,7 +520,58 @@ class DashboardController extends Controller
                 'calorie_count' => $user->calorieHistories()->count(),
                 'favorite_count' => $user->favorites()->count(),
             ],
+            'personalizationProfile' => $profile,
+            'profileCompletion' => $completion,
+            'tujuanOptions' => UserPersonalizationProfile::TUJUAN_OPTIONS,
+            'levelOptions' => UserPersonalizationProfile::LEVEL_OPTIONS,
+            'cederaOptions' => UserPersonalizationProfile::CEDERA_OPTIONS,
+            'alergiOptions' => UserPersonalizationProfile::ALERGI_OPTIONS,
+            'preferensiOptions' => UserPersonalizationProfile::PREFERENSI_MAKAN_OPTIONS,
         ]);
+    }
+
+    public function updatePersonalization(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tujuan' => ['nullable', 'in:turun_berat,naik_massa_otot,jaga_kebugaran'],
+            'level_latihan' => ['nullable', 'in:pemula,menengah,lanjut'],
+            'kondisi_cedera' => ['nullable', 'array'],
+            'kondisi_cedera.*' => ['in:tidak_ada,lutut,punggung,bahu,pergelangan,lainnya'],
+            'alergi' => ['nullable', 'array'],
+            'alergi.*' => ['in:kacang,susu,telur,seafood,gluten,tidak_ada'],
+            'alergi_lainnya' => ['nullable', 'string', 'max:255'],
+            'preferensi_makan' => ['nullable', 'in:bebas,vegetarian,rendah_kalori,tinggi_protein'],
+            'catatan_tambahan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $cedera = array_values(array_unique($validated['kondisi_cedera'] ?? []));
+        if (count($cedera) > 1) {
+            $cedera = array_values(array_filter($cedera, fn (string $v) => $v !== 'tidak_ada'));
+        }
+
+        $alergi = array_values(array_unique($validated['alergi'] ?? []));
+        if (count($alergi) > 1) {
+            $alergi = array_values(array_filter($alergi, fn (string $v) => $v !== 'tidak_ada'));
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        UserPersonalizationProfile::query()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'tujuan' => $validated['tujuan'] ?? null,
+                'level_latihan' => $validated['level_latihan'] ?? null,
+                'kondisi_cedera' => $cedera,
+                'alergi' => $alergi,
+                'alergi_lainnya' => trim((string) ($validated['alergi_lainnya'] ?? '')) ?: null,
+                'preferensi_makan' => $validated['preferensi_makan'] ?? null,
+                'catatan_tambahan' => trim((string) ($validated['catatan_tambahan'] ?? '')) ?: null,
+            ],
+        );
+
+        return redirect()
+            ->to(route('dashboard.settings').'#personalisasi')
+            ->with('personalization_success', 'Profil personalisasi berhasil disimpan. Buka Beranda untuk membuat atau memperbarui rekomendasi personal Anda.');
     }
 
     public function updateProfile(Request $request): RedirectResponse

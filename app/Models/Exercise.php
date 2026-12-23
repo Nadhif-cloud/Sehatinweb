@@ -12,6 +12,10 @@ class Exercise extends Model
         'name',
         'category',
         'difficulty',
+        'level',
+        'dampak',
+        'fokus',
+        'hindari_untuk',
         'duration_minutes',
         'calories_burned',
         'day_of_week',
@@ -31,6 +35,7 @@ class Exercise extends Model
             'calories_burned' => 'integer',
             'day_of_week' => 'integer',
             'steps' => 'array',
+            'hindari_untuk' => 'array',
         ];
     }
 

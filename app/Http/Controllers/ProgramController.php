@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProgramRequest;
 use App\Http\Requests\UpdateProgramRequest;
+use App\Models\Exercise;
 use App\Models\Program;
+use App\Models\Recipe;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -18,8 +20,14 @@ class ProgramController extends Controller
     {
         // Ambil semua program dari database, urut berdasarkan ID.
         $programs = Program::query()->orderBy('id')->get();
+        $exercises = Exercise::query()->orderBy('day_of_week')->orderBy('id')->get();
+        $recipes = Recipe::query()->orderBy('id')->get();
 
-        return view('programs.index', ['programs' => $programs]);
+        return view('programs.index', [
+            'programs' => $programs,
+            'exercises' => $exercises,
+            'recipes' => $recipes,
+        ]);
     }
 
     /**

@@ -11,6 +11,8 @@ class Recipe extends Model
         'slug',
         'name',
         'category',
+        'kategori_diet',
+        'alergen',
         'description',
         'prep_time_minutes',
         'calories',
@@ -32,6 +34,8 @@ class Recipe extends Model
             'fat_g' => 'integer',
             'ingredients' => 'array',
             'instructions' => 'array',
+            'kategori_diet' => 'array',
+            'alergen' => 'array',
         ];
     }
 

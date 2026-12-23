@@ -8,6 +8,7 @@ use App\Models\Program;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Models\WaterLog;
+use App\Services\GeminiRecommendationService;
 use App\Services\JwtService;
 use App\Services\SmartPlanService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class AuthController extends Controller
     public function __construct(
         private readonly JwtService $jwtService,
         private readonly SmartPlanService $smartPlanService,
+        private readonly GeminiRecommendationService $geminiRecommendationService,
     ) {}
 
     public function showLogin(): View
@@ -220,6 +222,23 @@ class AuthController extends Controller
             ->take(5)
             ->values();
 
+        // Data profil personalisasi & rekomendasi terakhir tersimpan (tidak memanggil API saat halaman dibuka)
+        $personalProfile = $user->personalizationProfile()->first();
+        $profileCompletion = $personalProfile
+            ? $personalProfile->completionSummary()
+            : ['filled' => 0, 'total' => 6, 'has_any' => false];
+
+        $favoriteRecipeIds = $user->favorites()
+            ->whereNotNull('recipe_id')
+            ->pluck('recipe_id')
+            ->all();
+
+        $latestRecommendation = $user->latestPersonalRecommendation()->first();
+        $personalRecommendation = $this->geminiRecommendationService->hydrateForPresentation(
+            $latestRecommendation,
+            $favoriteRecipeIds,
+        );
+
         return view('auth.welcome', [
             'user' => $user,
             'jwtToken' => $token,
@@ -236,6 +255,9 @@ class AuthController extends Controller
             'smartPlan' => $smartPlan,
             'waterLog' => $waterLog,
             'bmiTrend' => $bmiTrend,
+            'personalProfile' => $personalProfile,
+            'profileCompletion' => $profileCompletion,
+            'personalRecommendation' => $personalRecommendation,
         ]);
     }
 

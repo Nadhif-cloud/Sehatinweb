@@ -2252,3 +2252,191 @@ body.dashboard-body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   ADDITIVE: PERSONALIZATION PROFILE CHIPS & AI RECOMMENDATION CARD
+   ========================================================================== */
+
+.choice-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.choice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(0, 119, 137, 0.16);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    user-select: none;
+}
+
+.choice-chip:hover {
+    border-color: rgba(0, 119, 137, 0.36);
+    color: var(--petrol-deep);
+}
+
+.choice-chip input[type="checkbox"] {
+    accent-color: var(--petrol);
+    width: 15px;
+    height: 15px;
+    margin: 0;
+}
+
+.choice-chip:has(input:checked) {
+    background: rgba(0, 119, 137, 0.1);
+    border-color: var(--petrol);
+    color: var(--petrol-deep);
+}
+
+.personal-rec-card {
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.personal-profile-nudge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: rgba(255, 191, 32, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.personal-rec-loading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(0, 119, 137, 0.06);
+    border: 1px solid rgba(0, 119, 137, 0.16);
+}
+
+.personal-loading-spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 119, 137, 0.2);
+    border-top-color: var(--petrol);
+    animation: personalSpin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes personalSpin {
+    to { transform: rotate(360deg); }
+}
+
+.personal-rec-summary-box {
+    padding: 15px 18px;
+    border-radius: 16px;
+    background: rgba(0, 119, 137, 0.06);
+    border: 1px solid rgba(0, 119, 137, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.personal-rec-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.personal-safety-note {
+    font-size: 0.79rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+}
+
+.personal-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.personal-rec-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.personal-rec-col-head h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.personal-rec-col-head a {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--petrol);
+    text-decoration: none;
+}
+
+.personal-rec-col-head a:hover {
+    text-decoration: underline;
+}
+
+.personal-rec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.personal-rec-tile {
+    align-items: flex-start;
+}
+
+.personal-rec-recipe-row {
+    position: relative;
+    padding-right: 12px;
+}
+
+.personal-rec-fav-btn {
+    position: static;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.personal-rec-reason {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin: 2px 0 4px;
+}
+
+.personal-rec-disclaimer {
+    margin: 2px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 119, 137, 0.1);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+
+@media (max-width: 960px) {
+    .personal-rec-grid {
+        grid-template-columns: 1fr;
+    }
+}

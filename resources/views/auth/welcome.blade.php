@@ -193,6 +193,178 @@
         </div>
     </section>
 
+    <!-- REKOMENDASI PERSONAL UNTUKMU (AI GEMINI + GUARDRAIL KEAMANAN) -->
+    <section id="rekomendasi-personal" class="glass-card personal-rec-card reveal-up" style="animation-delay: 0.04s;" aria-label="Rekomendasi Personal Untukmu">
+        <div class="smart-plan-top">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <span class="dash-eyebrow" style="margin-bottom: 0;">PERSONALISASI AI &amp; GUARDRAIL</span>
+                    <span class="pill {{ $profileCompletion['filled'] >= 4 ? 'pill--emerald' : 'pill--teal' }}">
+                        Profil personalisasi: {{ $profileCompletion['filled'] }}/{{ $profileCompletion['total'] }} terisi
+                    </span>
+                    @if ($personalRecommendation)
+                        <span class="pill {{ $personalRecommendation['source'] === 'gemini' ? 'pill--sky' : 'pill--amber' }}" id="personal-rec-source-pill">
+                            {{ $personalRecommendation['source_label'] }}
+                        </span>
+                    @else
+                        <span class="pill pill--sky" id="personal-rec-source-pill" style="display: none;"></span>
+                    @endif
+                </div>
+                <h2 style="margin: 0; font-size: 1.28rem; font-weight: 800; letter-spacing: -0.025em;">
+                    Rekomendasi Personal Untukmu
+                </h2>
+                <p style="margin: 4px 0 0; font-size: 0.84rem; color: var(--ink-soft);" id="personal-rec-updated-label">
+                    @if ($personalRecommendation)
+                        Disusun dari katalog Sehatin &middot; Diperbarui {{ $personalRecommendation['generated_at_human'] }}
+                    @else
+                        Rekomendasi latihan dan resep dari katalog Sehatin yang disesuaikan dengan tujuan, cedera, alergi, dan preferensi makan Anda.
+                    @endif
+                </p>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <a class="btn-glass btn-glass--ghost btn-glass--sm" href="{{ route('dashboard.settings') }}#personalisasi">
+                    Atur Profil
+                </a>
+                <form method="POST" action="{{ route('api.personal-recommendation') }}" id="personal-rec-form" style="margin: 0;">
+                    @csrf
+                    <button type="submit" class="btn-glass btn-glass--primary btn-glass--sm" id="personal-rec-btn">
+                        <span id="personal-rec-btn-label">{{ $personalRecommendation ? 'Perbarui Rekomendasi' : 'Buat Rekomendasi' }}</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        @if (session('recommendation_success'))
+            <div class="dash-alert dash-alert--success" role="status">{{ session('recommendation_success') }}</div>
+        @endif
+        @if (session('recommendation_error'))
+            <div class="dash-alert dash-alert--error" role="alert">{{ session('recommendation_error') }}</div>
+        @endif
+
+        <div id="personal-rec-feedback" class="dash-alert" style="display: none;" role="status"></div>
+
+        @if (! $profileCompletion['has_any'])
+            <div class="personal-profile-nudge">
+                <div>
+                    <strong style="display: block; font-size: 0.9rem; color: var(--ink);">Lengkapi profil personalisasimu agar hasil makin akurat</strong>
+                    <span style="font-size: 0.82rem; color: var(--ink-soft);">
+                        Isi tujuan, level latihan, kondisi cedera, alergi, dan preferensi makan di Pengaturan. Kamu tetap bisa menekan tombol "{{ $personalRecommendation ? 'Perbarui Rekomendasi' : 'Buat Rekomendasi' }}" sekarang.
+                    </span>
+                </div>
+                <a class="btn-glass btn-glass--ghost btn-glass--sm" href="{{ route('dashboard.settings') }}#personalisasi">
+                    Lengkapi Profil &rarr;
+                </a>
+            </div>
+        @endif
+
+        <div id="personal-rec-loading" class="personal-rec-loading" style="display: none;" aria-live="polite">
+            <span class="personal-loading-spinner" aria-hidden="true"></span>
+            <div>
+                <strong style="display: block; font-size: 0.9rem; color: var(--ink);">Sedang menyusun rekomendasi personal...</strong>
+                <span style="font-size: 0.8rem; color: var(--ink-soft);">Memeriksa profil kesehatan, menyaring aturan keamanan, dan memilih latihan serta resep terbaik untukmu.</span>
+            </div>
+        </div>
+
+        <div id="personal-rec-body">
+            @if ($personalRecommendation)
+                <div class="personal-rec-summary-box">
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--ink);">{{ $personalRecommendation['ringkasan'] }}</p>
+                    <div class="personal-rec-meta-row">
+                        <span class="pill pill--emerald">Target Kalori: {{ number_format($personalRecommendation['target_kalori'], 0, ',', '.') }} kkal/hari</span>
+                        @if (! empty($personalRecommendation['catatan_keamanan']))
+                            <span class="personal-safety-note">
+                                <strong>Keamanan:</strong> {{ $personalRecommendation['catatan_keamanan'] }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="personal-rec-grid">
+                    <!-- Latihan Rekomendasi -->
+                    <div>
+                        <div class="personal-rec-col-head">
+                            <h3>Latihan Pilihan Untukmu</h3>
+                            <a href="{{ route('dashboard.exercises') }}">Semua Latihan &rarr;</a>
+                        </div>
+                        @if (! empty($personalRecommendation['latihan']))
+                            <div class="personal-rec-list">
+                                @foreach ($personalRecommendation['latihan'] as $item)
+                                    <a class="smart-meal-tile personal-rec-tile" href="{{ $item['url'] }}">
+                                        <img class="smart-meal-thumb" src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async">
+                                        <div style="min-width: 0; flex: 1;">
+                                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                                <span class="smart-meal-slot">{{ $item['hari'] }}</span>
+                                                <span class="pill pill--teal" style="padding: 2px 8px; font-size: 0.66rem;">{{ ucfirst($item['level']) }}</span>
+                                                <span class="pill {{ $item['dampak'] === 'low_impact' ? 'pill--emerald' : 'pill--amber' }}" style="padding: 2px 8px; font-size: 0.66rem;">
+                                                    {{ $item['dampak'] === 'low_impact' ? 'Low Impact' : 'High Impact' }}
+                                                </span>
+                                            </div>
+                                            <div class="smart-meal-name">{{ $item['name'] }}</div>
+                                            <div class="personal-rec-reason">{{ $item['alasan'] }}</div>
+                                            <div class="smart-meal-meta">{{ $item['duration_minutes'] }} mnt &middot; ~{{ $item['calories_burned'] }} kkal</div>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);">Tidak ada latihan yang cocok dengan filter cedera saat ini. Sesuaikan profil cedera di Pengaturan.</p>
+                        @endif
+                    </div>
+
+                    <!-- Resep Rekomendasi -->
+                    <div>
+                        <div class="personal-rec-col-head">
+                            <h3>Resep Pilihan Untukmu</h3>
+                            <a href="{{ route('dashboard.recipes') }}">Semua Resep &rarr;</a>
+                        </div>
+                        @if (! empty($personalRecommendation['resep']))
+                            <div class="personal-rec-list">
+                                @foreach ($personalRecommendation['resep'] as $item)
+                                    <div class="smart-meal-tile personal-rec-tile personal-rec-recipe-row">
+                                        <a href="{{ $item['url'] }}" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; text-decoration: none; color: inherit;">
+                                            <img class="smart-meal-thumb" src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async">
+                                            <div style="min-width: 0; flex: 1;">
+                                                <div class="smart-meal-slot">{{ $item['category'] }}</div>
+                                                <div class="smart-meal-name">{{ $item['name'] }}</div>
+                                                <div class="personal-rec-reason">{{ $item['alasan'] }}</div>
+                                                <div class="smart-meal-meta">{{ $item['calories'] }} kkal &middot; P {{ $item['protein_g'] }}g &middot; {{ $item['prep_time_minutes'] }} mnt</div>
+                                            </div>
+                                        </a>
+                                        <button
+                                            type="button"
+                                            class="fav-heart-btn personal-rec-fav-btn {{ $item['is_favorited'] ? 'is-favorited' : '' }}"
+                                            data-favorite-toggle
+                                            data-favorite-type="recipe"
+                                            data-favorite-id="{{ $item['id'] }}"
+                                            aria-label="Simpan {{ $item['name'] }} ke favorit"
+                                            aria-pressed="{{ $item['is_favorited'] ? 'true' : 'false' }}"
+                                        >
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);">Tidak ada resep yang cocok dengan kombinasi alergi dan diet saat ini. Periksa kembali profil alergi di Pengaturan.</p>
+                        @endif
+                    </div>
+                </div>
+            @else
+                <div class="dash-empty" style="padding: 24px 12px;">
+                    <h3 style="margin-top: 0;">Belum ada rekomendasi personal tersimpan</h3>
+                    <p style="margin-bottom: 0;">Klik tombol <strong>Buat Rekomendasi</strong> di kanan atas untuk menyusun rencana latihan dan resep aman berdasarkan profil kesehatan Anda.</p>
+                </div>
+            @endif
+        </div>
+
+        <p class="personal-rec-disclaimer">
+            Rekomendasi disusun dengan bantuan AI berdasarkan profilmu dan bukan pengganti saran medis. Hentikan latihan bila terasa nyeri.
+        </p>
+    </section>
+
     <!-- 4 Quick Feature Cards -->
     <section class="quick-features-grid" aria-label="Pintasan fitur utama Sehatin">
         <a class="glass-card glass-card--interactive quick-feature-card reveal-up" style="animation-delay: 0.05s;" href="{{ route('dashboard.bmi') }}">
@@ -411,6 +583,197 @@
 
             plusBtn?.addEventListener('click', () => sendWater(1));
             minusBtn?.addEventListener('click', () => sendWater(-1));
+
+            // Rekomendasi Personal AI Gemini + Guardrail via POST /api/rekomendasi-personal
+            const recForm = document.getElementById('personal-rec-form');
+            const recBtn = document.getElementById('personal-rec-btn');
+            const recBtnLabel = document.getElementById('personal-rec-btn-label');
+            const recLoading = document.getElementById('personal-rec-loading');
+            const recBody = document.getElementById('personal-rec-body');
+            const recFeedback = document.getElementById('personal-rec-feedback');
+            const recSourcePill = document.getElementById('personal-rec-source-pill');
+            const recUpdatedLabel = document.getElementById('personal-rec-updated-label');
+
+            const escapeHtml = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            const bindFavoriteButton = (btn) => {
+                btn.addEventListener('click', async (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const type = btn.dataset.favoriteType;
+                    const itemId = btn.dataset.favoriteId;
+                    btn.disabled = true;
+                    try {
+                        const res = await fetch(@json(route('dashboard.favorites.toggle')), {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrf,
+                            },
+                            body: JSON.stringify({ type, item_id: Number(itemId) }),
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            btn.classList.toggle('is-favorited', Boolean(data.favorited));
+                            btn.setAttribute('aria-pressed', data.favorited ? 'true' : 'false');
+                        }
+                    } finally {
+                        btn.disabled = false;
+                    }
+                });
+            };
+
+            const renderPersonalRecommendation = (rec) => {
+                if (!recBody || !rec) return;
+
+                const fmtCal = new Intl.NumberFormat('id-ID').format(Number(rec.target_kalori || 2000));
+                const exercisesHtml = (rec.latihan || []).length
+                    ? rec.latihan.map((item) => {
+                        const impactClass = item.dampak === 'low_impact' ? 'pill--emerald' : 'pill--amber';
+                        const impactText = item.dampak === 'low_impact' ? 'Low Impact' : 'High Impact';
+                        const levelText = item.level ? item.level.charAt(0).toUpperCase() + item.level.slice(1) : 'Pemula';
+                        return `
+                            <a class="smart-meal-tile personal-rec-tile" href="${escapeHtml(item.url)}">
+                                <img class="smart-meal-thumb" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
+                                <div style="min-width: 0; flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        <span class="smart-meal-slot">${escapeHtml(item.hari)}</span>
+                                        <span class="pill pill--teal" style="padding: 2px 8px; font-size: 0.66rem;">${escapeHtml(levelText)}</span>
+                                        <span class="pill ${impactClass}" style="padding: 2px 8px; font-size: 0.66rem;">${impactText}</span>
+                                    </div>
+                                    <div class="smart-meal-name">${escapeHtml(item.name)}</div>
+                                    <div class="personal-rec-reason">${escapeHtml(item.alasan)}</div>
+                                    <div class="smart-meal-meta">${escapeHtml(item.duration_minutes)} mnt &middot; ~${escapeHtml(item.calories_burned)} kkal</div>
+                                </div>
+                            </a>`;
+                    }).join('')
+                    : '<p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);">Tidak ada latihan yang cocok dengan filter cedera saat ini.</p>';
+
+                const recipesHtml = (rec.resep || []).length
+                    ? rec.resep.map((item) => `
+                        <div class="smart-meal-tile personal-rec-tile personal-rec-recipe-row">
+                            <a href="${escapeHtml(item.url)}" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; text-decoration: none; color: inherit;">
+                                <img class="smart-meal-thumb" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
+                                <div style="min-width: 0; flex: 1;">
+                                    <div class="smart-meal-slot">${escapeHtml(item.category)}</div>
+                                    <div class="smart-meal-name">${escapeHtml(item.name)}</div>
+                                    <div class="personal-rec-reason">${escapeHtml(item.alasan)}</div>
+                                    <div class="smart-meal-meta">${escapeHtml(item.calories)} kkal &middot; P ${escapeHtml(item.protein_g)}g &middot; ${escapeHtml(item.prep_time_minutes)} mnt</div>
+                                </div>
+                            </a>
+                            <button
+                                type="button"
+                                class="fav-heart-btn personal-rec-fav-btn ${item.is_favorited ? 'is-favorited' : ''}"
+                                data-favorite-toggle
+                                data-favorite-type="recipe"
+                                data-favorite-id="${escapeHtml(item.id)}"
+                                aria-label="Simpan ${escapeHtml(item.name)} ke favorit"
+                                aria-pressed="${item.is_favorited ? 'true' : 'false'}"
+                            >
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                </svg>
+                            </button>
+                        </div>`).join('')
+                    : '<p style="margin: 0; font-size: 0.84rem; color: var(--ink-muted);">Tidak ada resep yang cocok dengan kombinasi alergi dan diet saat ini.</p>';
+
+                const safetyHtml = rec.catatan_keamanan
+                    ? `<span class="personal-safety-note"><strong>Keamanan:</strong> ${escapeHtml(rec.catatan_keamanan)}</span>`
+                    : '';
+
+                recBody.innerHTML = `
+                    <div class="personal-rec-summary-box">
+                        <p style="margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--ink);">${escapeHtml(rec.ringkasan)}</p>
+                        <div class="personal-rec-meta-row">
+                            <span class="pill pill--emerald">Target Kalori: ${fmtCal} kkal/hari</span>
+                            ${safetyHtml}
+                        </div>
+                    </div>
+                    <div class="personal-rec-grid">
+                        <div>
+                            <div class="personal-rec-col-head">
+                                <h3>Latihan Pilihan Untukmu</h3>
+                                <a href="${escapeHtml(@json(route('dashboard.exercises')))}">Semua Latihan &rarr;</a>
+                            </div>
+                            <div class="personal-rec-list">${exercisesHtml}</div>
+                        </div>
+                        <div>
+                            <div class="personal-rec-col-head">
+                                <h3>Resep Pilihan Untukmu</h3>
+                                <a href="${escapeHtml(@json(route('dashboard.recipes')))}">Semua Resep &rarr;</a>
+                            </div>
+                            <div class="personal-rec-list">${recipesHtml}</div>
+                        </div>
+                    </div>`;
+
+                recBody.querySelectorAll('[data-favorite-toggle]').forEach(bindFavoriteButton);
+
+                if (recSourcePill) {
+                    recSourcePill.style.display = 'inline-flex';
+                    recSourcePill.textContent = rec.source_label || 'Disusun AI Gemini';
+                    recSourcePill.className = `pill ${rec.source === 'gemini' ? 'pill--sky' : 'pill--amber'}`;
+                }
+                if (recUpdatedLabel) {
+                    recUpdatedLabel.textContent = `Disusun dari katalog Sehatin · Diperbarui ${rec.generated_at_human || 'baru saja'}`;
+                }
+                if (recBtnLabel) {
+                    recBtnLabel.textContent = 'Perbarui Rekomendasi';
+                }
+            };
+
+            recForm?.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (!recBtn) return;
+
+                recBtn.disabled = true;
+                if (recBtnLabel) recBtnLabel.textContent = 'Menyusun...';
+                if (recLoading) recLoading.style.display = 'flex';
+                if (recFeedback) recFeedback.style.display = 'none';
+
+                try {
+                    const res = await fetch(recForm.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                    });
+                    const json = await res.json().catch(() => null);
+
+                    if (res.ok && json?.data) {
+                        renderPersonalRecommendation(json.data);
+                        if (recFeedback) {
+                            recFeedback.className = 'dash-alert dash-alert--success';
+                            recFeedback.textContent = json.message || 'Rekomendasi personal berhasil diperbarui.';
+                            recFeedback.style.display = 'flex';
+                        }
+                    } else {
+                        if (recFeedback) {
+                            recFeedback.className = 'dash-alert dash-alert--error';
+                            recFeedback.textContent = json?.message || 'Gagal memperbarui rekomendasi. Silakan coba lagi.';
+                            recFeedback.style.display = 'flex';
+                        }
+                    }
+                } catch (_) {
+                    if (recFeedback) {
+                        recFeedback.className = 'dash-alert dash-alert--error';
+                        recFeedback.textContent = 'Koneksi terganggu saat menyusun rekomendasi. Silakan coba beberapa saat lagi.';
+                        recFeedback.style.display = 'flex';
+                    }
+                } finally {
+                    recBtn.disabled = false;
+                    if (recLoading) recLoading.style.display = 'none';
+                    if (recBtnLabel && recBtnLabel.textContent === 'Menyusun...') {
+                        recBtnLabel.textContent = 'Perbarui Rekomendasi';
+                    }
+                }
+            });
         })();
     </script>
 @endpush

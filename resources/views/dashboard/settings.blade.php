@@ -93,6 +93,121 @@
         </section>
     </div>
 
+    <!-- Personalization Profile Form -->
+    @php
+        $selectedCedera = old('kondisi_cedera', $personalizationProfile?->kondisi_cedera ?? []);
+        $selectedAlergi = old('alergi', $personalizationProfile?->alergi ?? []);
+        if (! is_array($selectedCedera)) { $selectedCedera = []; }
+        if (! is_array($selectedAlergi)) { $selectedAlergi = []; }
+    @endphp
+    <section id="personalisasi" class="glass-card calc-panel reveal-up" style="margin-top: 20px; animation-delay: 0.16s;">
+        <div class="section-head" style="margin-bottom: 12px; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <span class="dash-eyebrow" style="margin-bottom: 6px;">PERSONALISASI REKOMENDASI</span>
+                <h2 style="margin: 0 0 4px; font-size: 1.2rem; font-weight: 800;">Profil Personalisasi Kesehatan</h2>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--ink-soft);">
+                    Semua kolom bersifat opsional. Data ini digunakan untuk menyaring latihan aman dan menyusun rekomendasi resep personal di Beranda.
+                </p>
+            </div>
+            <span class="pill {{ $profileCompletion['filled'] >= 4 ? 'pill--emerald' : 'pill--teal' }}">
+                Profil personalisasi: {{ $profileCompletion['filled'] }}/{{ $profileCompletion['total'] }} terisi
+            </span>
+        </div>
+
+        @if (session('personalization_success'))
+            <div class="dash-alert dash-alert--success" role="status">{{ session('personalization_success') }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('dashboard.settings.personalization') }}" class="field-stack">
+            @csrf
+            @method('PUT')
+
+            <div class="field-grid-2">
+                <div>
+                    <label class="field-label" for="pers-tujuan">Tujuan Utama</label>
+                    <select id="pers-tujuan" name="tujuan" class="field-input">
+                        <option value="">-- Pilih tujuan (opsional) --</option>
+                        @foreach ($tujuanOptions as $val => $label)
+                            <option value="{{ $val }}" @selected(old('tujuan', $personalizationProfile?->tujuan) === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('tujuan')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="field-label" for="pers-level">Level Latihan</label>
+                    <select id="pers-level" name="level_latihan" class="field-input">
+                        <option value="">-- Pilih level latihan (opsional) --</option>
+                        @foreach ($levelOptions as $val => $label)
+                            <option value="{{ $val }}" @selected(old('level_latihan', $personalizationProfile?->level_latihan) === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('level_latihan')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <div>
+                <span class="field-label">Kondisi / Riwayat Cedera (bisa pilih lebih dari satu)</span>
+                <div class="choice-chip-group">
+                    @foreach ($cederaOptions as $val => $label)
+                        <label class="choice-chip">
+                            <input type="checkbox" name="kondisi_cedera[]" value="{{ $val }}" @checked(in_array($val, $selectedCedera, true))>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('kondisi_cedera')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="field-grid-2">
+                <div>
+                    <label class="field-label" for="pers-pref">Preferensi Makan</label>
+                    <select id="pers-pref" name="preferensi_makan" class="field-input">
+                        <option value="">-- Pilih preferensi makan (opsional) --</option>
+                        @foreach ($preferensiOptions as $val => $label)
+                            <option value="{{ $val }}" @selected(old('preferensi_makan', $personalizationProfile?->preferensi_makan) === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('preferensi_makan')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="field-label" for="pers-alergi-lain">Alergi Lainnya (opsional, pisahkan koma)</label>
+                    <input id="pers-alergi-lain" name="alergi_lainnya" type="text" class="field-input" value="{{ old('alergi_lainnya', $personalizationProfile?->alergi_lainnya) }}" placeholder="Misal: alpukat, wijen, kedelai">
+                    @error('alergi_lainnya')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <div>
+                <span class="field-label">Alergi Bahan Makanan Umum</span>
+                <div class="choice-chip-group">
+                    <label class="choice-chip">
+                        <input type="checkbox" name="alergi[]" value="tidak_ada" @checked(in_array('tidak_ada', $selectedAlergi, true))>
+                        <span>Tidak Ada Alergi</span>
+                    </label>
+                    @foreach ($alergiOptions as $val => $label)
+                        <label class="choice-chip">
+                            <input type="checkbox" name="alergi[]" value="{{ $val }}" @checked(in_array($val, $selectedAlergi, true))>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('alergi')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label class="field-label" for="pers-catatan">Catatan Tambahan (opsional)</label>
+                <textarea id="pers-catatan" name="catatan_tambahan" rows="3" class="field-input" placeholder="Misal: olahraga di pagi hari 20 menit, lebih suka menu praktis tanpa oven">{{ old('catatan_tambahan', $personalizationProfile?->catatan_tambahan) }}</textarea>
+                @error('catatan_tambahan')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <button type="submit" class="btn-glass btn-glass--primary">Simpan Profil Personalisasi</button>
+                <a class="btn-glass btn-glass--ghost btn-glass--sm" href="{{ route('welcome') }}#rekomendasi-personal">Lihat Rekomendasi di Beranda &rarr;</a>
+            </div>
+        </form>
+    </section>
+
     <section class="glass-card section-card reveal-up" style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
         <div>
             <h2 style="margin: 0 0 4px; font-size: 1.05rem; font-weight: 800;">Keluar dari Perangkat Ini</h2>

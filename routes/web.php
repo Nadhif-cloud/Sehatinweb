@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PersonalRecommendationController;
 use App\Http\Controllers\ProgramController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -94,10 +95,19 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengaturan', [DashboardController::class, 'settings'])->name('settings');
         Route::put('/pengaturan/profile', [DashboardController::class, 'updateProfile'])->name('settings.profile');
         Route::put('/pengaturan/password', [DashboardController::class, 'updatePassword'])->name('settings.password');
+        Route::put('/pengaturan/personalisasi', [DashboardController::class, 'updatePersonalization'])->name('settings.personalization');
     });
 
-    // Khusus Admin: CRUD Program Kesehatan + Upload Gambar (Storage).
+    // Endpoint backend rekomendasi personal AI Gemini + Guardrail keamanan (khusus pengguna login).
+    Route::post('/api/rekomendasi-personal', [PersonalRecommendationController::class, 'generate'])
+        ->name('api.personal-recommendation');
+
+    // Khusus Admin: CRUD Program Kesehatan + Upload Gambar (Storage) & Label Personalisasi.
     Route::middleware('admin')->group(function () {
         Route::resource('programs', ProgramController::class);
+        Route::put('/admin/personalization-tags/exercise/{exercise}', [PersonalRecommendationController::class, 'updateExerciseTags'])
+            ->name('admin.tags.exercise');
+        Route::put('/admin/personalization-tags/recipe/{recipe}', [PersonalRecommendationController::class, 'updateRecipeTags'])
+            ->name('admin.tags.recipe');
     });
 });
