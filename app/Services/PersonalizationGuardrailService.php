@@ -118,7 +118,7 @@ class PersonalizationGuardrailService
         );
 
         $ingredientsText = strtolower(implode(' ', array_merge(
-            [$recipe->name, $recipe->description],
+            [$recipe->name],
             is_array($recipe->ingredients) ? $recipe->ingredients : [],
         )));
 

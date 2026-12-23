@@ -231,7 +231,31 @@ class GeminiRecommendationService
             ->values();
 
         $pickedExercises = [];
-        foreach ($sortedExercises->take(3) as $ex) {
+        $usedDays = [];
+        foreach ($sortedExercises as $ex) {
+            if (count($pickedExercises) >= 3) {
+                break;
+            }
+            if (isset($usedDays[$ex->day_of_week])) {
+                continue;
+            }
+            $usedDays[$ex->day_of_week] = true;
+            $dayName = DashboardController::DAYS[$ex->day_of_week]['name'] ?? 'Senin';
+            $impactLabel = $ex->dampak === 'low_impact' ? 'low-impact dan ramah sendi' : 'intensitas terukur';
+            $pickedExercises[] = [
+                'id' => $ex->id,
+                'hari' => $dayName,
+                'alasan' => "Latihan level {$ex->level} berfokus {$ex->fokus}, {$impactLabel} ({$ex->duration_minutes} menit).",
+            ];
+        }
+        // Lengkapi jika variasi hari kurang dari 3
+        foreach ($sortedExercises as $ex) {
+            if (count($pickedExercises) >= 3) {
+                break;
+            }
+            if (in_array($ex->id, array_column($pickedExercises, 'id'), true)) {
+                continue;
+            }
             $dayName = DashboardController::DAYS[$ex->day_of_week]['name'] ?? 'Senin';
             $impactLabel = $ex->dampak === 'low_impact' ? 'low-impact dan ramah sendi' : 'intensitas terukur';
             $pickedExercises[] = [
@@ -254,8 +278,30 @@ class GeminiRecommendationService
             })
             ->values();
 
+        // Prioritaskan variasi seimbang: 1 Sarapan, 1 Makan Siang, 1 Makan Malam (lalu lengkapi dari slot tersisa).
         $pickedRecipes = [];
-        foreach ($sortedRecipes->take(3) as $rec) {
+        $pickedRecipeIds = [];
+        foreach (['Sarapan', 'Makan Siang', 'Makan Malam', 'Camilan'] as $slot) {
+            if (count($pickedRecipes) >= 3) {
+                break;
+            }
+            $match = $sortedRecipes->first(fn (Recipe $r) => $r->category === $slot && ! in_array($r->id, $pickedRecipeIds, true));
+            if ($match) {
+                $pickedRecipeIds[] = $match->id;
+                $pickedRecipes[] = [
+                    'id' => $match->id,
+                    'alasan' => "{$match->category} aman sesuai profil diet Anda ({$match->calories} kkal, protein {$match->protein_g}g).",
+                ];
+            }
+        }
+        foreach ($sortedRecipes as $rec) {
+            if (count($pickedRecipes) >= 3) {
+                break;
+            }
+            if (in_array($rec->id, $pickedRecipeIds, true)) {
+                continue;
+            }
+            $pickedRecipeIds[] = $rec->id;
             $pickedRecipes[] = [
                 'id' => $rec->id,
                 'alasan' => "{$rec->category} aman sesuai profil diet Anda ({$rec->calories} kkal, protein {$rec->protein_g}g).",
@@ -337,8 +383,9 @@ Tugasmu memilih 3 latihan terbaik dari "kandidat_latihan" dan 3 resep terbaik da
 
 ATURAN KETAT:
 1. HANYA boleh memilih id yang ada di daftar kandidat di bawah. Dilarang mengarang id atau nama item baru.
-2. Gunakan Bahasa Indonesia yang ramah, ringkas, dan jelas.
-3. Balas HANYA dengan 1 objek JSON valid sesuai skema berikut tanpa teks tambahan atau markdown:
+2. Pilih latihan dari hari yang bervariasi dan resep dari waktu makan yang seimbang (usahakan mencakup Sarapan, Makan Siang, dan Makan Malam jika tersedia).
+3. Gunakan Bahasa Indonesia yang ramah, ringkas, dan jelas.
+4. Balas HANYA dengan 1 objek JSON valid sesuai skema berikut tanpa teks tambahan atau markdown:
 {
   "ringkasan": "penjelasan personal 2-3 kalimat Bahasa Indonesia",
   "latihan": [{"id": 1, "hari": "Senin", "alasan": "alasan singkat 1 kalimat"}],

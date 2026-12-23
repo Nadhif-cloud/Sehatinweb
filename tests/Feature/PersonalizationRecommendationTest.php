@@ -282,6 +282,65 @@ class PersonalizationRecommendationTest extends TestCase
         $this->assertSame(['gluten'], $recipe->alergen);
     }
 
+    public function test_saving_profile_syncs_smart_plan_exercise_filter_recipe_filter_and_auto_refreshes_recommendation(): void
+    {
+        $this->seed(SehatinContentSeeder::class);
+        $this->assertGreaterThanOrEqual(24, Exercise::query()->count());
+        $this->assertGreaterThanOrEqual(20, Recipe::query()->count());
+
+        $user = User::factory()->create();
+
+        // Uji kondisi fisik paling ketat: semua cedera utama + semua alergen umum + vegetarian + turun berat.
+        $this->actingAs($user)
+            ->put(route('dashboard.settings.personalization'), [
+                'tujuan' => 'turun_berat',
+                'level_latihan' => 'pemula',
+                'kondisi_cedera' => ['lutut', 'punggung', 'bahu', 'pergelangan'],
+                'alergi' => ['kacang', 'susu', 'telur', 'seafood', 'gluten'],
+                'preferensi_makan' => 'vegetarian',
+            ])
+            ->assertRedirect(route('dashboard.settings').'#personalisasi');
+
+        // Rekomendasi personal otomatis dibuat segera setelah simpan profil.
+        $rec = $user->latestPersonalRecommendation()->first();
+        $this->assertNotNull($rec);
+        $this->assertNotEmpty($rec->latihan);
+        $this->assertNotEmpty($rec->resep);
+
+        // Smart Daily Plan di Beranda otomatis tersesuaikan (defisit + 4 menu aman semua alergen & vegetarian).
+        $smartPlan = app(\App\Services\SmartPlanService::class)->buildForUser($user);
+        $this->assertSame('defisit', $smartPlan['goal']);
+        $this->assertTrue($smartPlan['profile_applied']);
+        $this->assertCount(4, $smartPlan['meals']);
+        foreach ($smartPlan['meals'] as $meal) {
+            $this->assertContains('vegetarian', $meal->kategori_diet ?? []);
+            $this->assertEmpty($meal->alergen ?? []);
+        }
+
+        $this->actingAs($user)
+            ->get(route('welcome'))
+            ->assertOk()
+            ->assertSee('Tersesuaikan Profil');
+
+        // Filter Latihan "Sesuai Profil Saya" hari Selasa: tampilkan low-impact aman, sembunyikan HIIT high-impact.
+        $this->actingAs($user)
+            ->get(route('dashboard.exercises', ['day' => 2, 'sesuai_profil' => 1]))
+            ->assertOk()
+            ->assertSee('Kardio Low-Impact Marching')
+            ->assertDontSee('Latihan Kardio HIIT 20 Menit')
+            ->assertDontSee('Tabata HIIT Atletik Lanjutan');
+
+        // Filter Resep "Sesuai Profil Saya": sembunyikan seafood/almond/susu, tampilkan menu nabati bebas semua alergen.
+        $this->actingAs($user)
+            ->get(route('dashboard.recipes', ['sesuai_profil' => 1]))
+            ->assertOk()
+            ->assertSee('Tumis Tempe Brokoli')
+            ->assertSee('Pepes Tahu Kemangi')
+            ->assertDontSee('Salmon Panggang Asparagus Lemon')
+            ->assertDontSee('Smoothie Bowl Buah Naga')
+            ->assertDontSee('Parfait Yogurt Yunani');
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

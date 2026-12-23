@@ -9,14 +9,30 @@
             <h1 class="dash-title">Program <em>Latihan Mingguan</em></h1>
             <p class="dash-subtitle">Pilih hari untuk melihat fokus latihan, durasi, serta panduan gerakan terstruktur agar kebugaran tubuh terjaga sepanjang minggu.</p>
         </div>
-        <a class="btn-glass btn-glass--ghost" href="{{ route('dashboard.favorites') }}">Lihat Latihan Favorit &rarr;</a>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            @if ($hasPersonalProfile)
+                <a
+                    class="btn-glass {{ $filterByProfile ? 'btn-glass--primary' : 'btn-glass--ghost' }}"
+                    href="{{ route('dashboard.exercises', array_filter(['day' => $selectedDay, 'sesuai_profil' => $filterByProfile ? null : 1])) }}"
+                >
+                    {{ $filterByProfile ? '✓ Filter Sesuai Profil Aktif' : 'Filter Sesuai Profil Saya' }}
+                </a>
+            @endif
+            <a class="btn-glass btn-glass--ghost" href="{{ route('dashboard.favorites') }}">Lihat Latihan Favorit &rarr;</a>
+        </div>
     </div>
+
+    @if ($hasPersonalProfile && $profileSafetyNote)
+        <div class="dash-alert dash-alert--success reveal-up" style="margin-bottom: 16px;" role="status">
+            <span><strong>Personalisasi Profil Aktif:</strong> {{ $profileSafetyNote }}</span>
+        </div>
+    @endif
 
     <!-- 7-Day Glass Selector -->
     <nav class="day-selector reveal-up" aria-label="Pilih hari latihan">
         @foreach ($days as $dayNum => $dayInfo)
             @php $count = $allCounts[$dayNum] ?? 0; @endphp
-            <a class="day-pill {{ $selectedDay === $dayNum ? 'is-active' : '' }}" href="{{ route('dashboard.exercises', ['day' => $dayNum]) }}">
+            <a class="day-pill {{ $selectedDay === $dayNum ? 'is-active' : '' }}" href="{{ route('dashboard.exercises', array_filter(['day' => $dayNum, 'sesuai_profil' => $filterByProfile ? 1 : null])) }}">
                 <span class="day-pill-name">{{ $dayInfo['name'] }}</span>
                 <span class="day-pill-count">{{ $count > 0 ? "{$count} sesi" : 'Istirahat' }}</span>
             </a>
@@ -67,7 +83,10 @@
     @else
         <div class="catalog-grid catalog-grid--2">
             @foreach ($exercises as $idx => $exercise)
-                @php $isFav = in_array($exercise->id, $favoriteExerciseIds, true); @endphp
+                @php
+                    $isFav = in_array($exercise->id, $favoriteExerciseIds, true);
+                    $isSafeForProfile = in_array($exercise->id, $safeExerciseIds, true);
+                @endphp
                 <article class="glass-card glass-card--interactive media-card reveal-up" style="animation-delay: {{ 0.08 + ($idx * 0.05) }}s;">
                     <div class="media-card-cover">
                         <img src="{{ asset($exercise->image_url) }}" alt="{{ $exercise->name }}" loading="lazy" decoding="async">
@@ -75,6 +94,13 @@
                         <div class="media-card-badges">
                             <span class="pill pill--dark">{{ $exercise->category }}</span>
                             <span class="pill pill--amber" style="background: rgba(255, 191, 32, 0.92); color: #062029;">{{ $exercise->difficulty }}</span>
+                            @if ($hasInjuryConstraint)
+                                @if ($isSafeForProfile)
+                                    <span class="pill pill--emerald" style="background: rgba(236, 253, 245, 0.95); color: #065f46;">&#10003; Aman untuk Profilmu</span>
+                                @else
+                                    <span class="pill pill--rose" style="background: rgba(255, 241, 242, 0.95); color: #9f1239;">&#9888; Hindari (Cedera)</span>
+                                @endif
+                            @endif
                         </div>
                         <button
                             type="button"

@@ -92,7 +92,12 @@
         <div class="glass-card smart-plan-card">
             <div class="smart-plan-top">
                 <div>
-                    <span class="dash-eyebrow" style="margin-bottom: 6px;">REKOMENDASI PINTAR OTOMATIS</span>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                        <span class="dash-eyebrow" style="margin-bottom: 0;">REKOMENDASI PINTAR OTOMATIS</span>
+                        @if (! empty($smartPlan['profile_applied']))
+                            <span class="pill pill--emerald" style="padding: 2px 10px; font-size: 0.7rem;">&#10003; Tersesuaikan Profil</span>
+                        @endif
+                    </div>
                     <h2 style="margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.025em;">
                         Smart Daily Plan: {{ $smartPlan['strategy']['label'] }}
                     </h2>

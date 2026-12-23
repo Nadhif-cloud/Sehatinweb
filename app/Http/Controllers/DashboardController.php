@@ -11,6 +11,8 @@ use App\Models\UserFavorite;
 use App\Models\UserPersonalizationProfile;
 use App\Models\WaterLog;
 use App\Models\WorkoutSession;
+use App\Services\GeminiRecommendationService;
+use App\Services\PersonalizationGuardrailService;
 use App\Services\SmartPlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +24,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly SmartPlanService $smartPlanService,
+        private readonly PersonalizationGuardrailService $guardrailService,
+        private readonly GeminiRecommendationService $geminiRecommendationService,
     ) {}
 
     public const DAYS = [
@@ -214,22 +218,32 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        $profile = $user->personalizationProfile()->first();
+        $hasInjuryConstraint = ($profile?->activeInjuries() ?? []) !== [];
+        $hasPersonalProfile = $profile !== null && $profile->completionSummary()['has_any'];
+        $filterByProfile = $request->boolean('sesuai_profil');
+
         $defaultDay = (int) now()->isoWeekday();
         $selectedDay = (int) $request->query('day', $defaultDay);
         if ($selectedDay < 1 || $selectedDay > 7) {
             $selectedDay = 1;
         }
 
-        $exercises = Exercise::query()
-            ->where('day_of_week', $selectedDay)
-            ->orderBy('id')
-            ->get();
-
-        $allCounts = Exercise::query()
-            ->selectRaw('day_of_week, count(*) as total')
-            ->groupBy('day_of_week')
-            ->pluck('total', 'day_of_week')
+        $allExercises = Exercise::query()->orderBy('day_of_week')->orderBy('id')->get();
+        $safeExerciseIds = $this->guardrailService
+            ->filterExercises($allExercises, $profile)
+            ->pluck('id')
             ->all();
+
+        $dayExercises = $allExercises->where('day_of_week', $selectedDay)->values();
+        $exercises = $filterByProfile
+            ? $dayExercises->filter(fn (Exercise $ex) => in_array($ex->id, $safeExerciseIds, true))->values()
+            : $dayExercises;
+
+        $countSource = $filterByProfile
+            ? $allExercises->filter(fn (Exercise $ex) => in_array($ex->id, $safeExerciseIds, true))
+            : $allExercises;
+        $allCounts = $countSource->groupBy('day_of_week')->map->count()->all();
 
         $favoriteExerciseIds = $user->favorites()
             ->whereNotNull('exercise_id')
@@ -243,8 +257,13 @@ class DashboardController extends Controller
             'exercises' => $exercises,
             'allCounts' => $allCounts,
             'favoriteExerciseIds' => $favoriteExerciseIds,
-            'planName' => $exercises->first()?->plan_name ?? 'Hari Istirahat & Pemulihan Aktif',
-            'planDescription' => $exercises->first()?->plan_description ?? 'Tubuh membutuhkan pemulihan agar otot berkembang optimal. Nikmati peregangan ringan, jalan santai, dan tidur berkualitas.',
+            'safeExerciseIds' => $safeExerciseIds,
+            'hasPersonalProfile' => $hasPersonalProfile,
+            'hasInjuryConstraint' => $hasInjuryConstraint,
+            'filterByProfile' => $filterByProfile,
+            'profileSafetyNote' => $hasPersonalProfile ? $this->guardrailService->buildSafetyNote($profile) : null,
+            'planName' => $dayExercises->first()?->plan_name ?? 'Hari Istirahat & Pemulihan Aktif',
+            'planDescription' => $dayExercises->first()?->plan_description ?? 'Tubuh membutuhkan pemulihan agar otot berkembang optimal. Nikmati peregangan ringan, jalan santai, dan tidur berkualitas.',
             'totalDuration' => $exercises->sum('duration_minutes'),
             'totalCalories' => $exercises->sum('calories_burned'),
         ]);
@@ -361,6 +380,12 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        $profile = $user->personalizationProfile()->first();
+        $hasPersonalProfile = $profile !== null && $profile->completionSummary()['has_any'];
+        $hasDietConstraint = ($profile?->normalizedAllergies() ?? []) !== []
+            || in_array((string) ($profile?->preferensi_makan ?? ''), ['vegetarian', 'rendah_kalori', 'tinggi_protein'], true);
+        $filterByProfile = $request->boolean('sesuai_profil');
+
         $categories = ['Semua', 'Sarapan', 'Makan Siang', 'Makan Malam', 'Camilan'];
         $selectedCategory = (string) $request->query('category', 'Semua');
         if (! in_array($selectedCategory, $categories, true)) {
@@ -380,7 +405,16 @@ class DashboardController extends Controller
             });
         }
 
-        $recipes = $query->get();
+        $matchedRecipes = $query->get();
+        $safeRecipeIds = $this->guardrailService
+            ->filterRecipes($matchedRecipes, $profile)
+            ->pluck('id')
+            ->all();
+
+        $recipes = $filterByProfile
+            ? $matchedRecipes->filter(fn (Recipe $r) => in_array($r->id, $safeRecipeIds, true))->values()
+            : $matchedRecipes;
+
         $favoriteRecipeIds = $user->favorites()
             ->whereNotNull('recipe_id')
             ->pluck('recipe_id')
@@ -388,7 +422,7 @@ class DashboardController extends Controller
 
         $smartPlan = $this->smartPlanService->buildForUser($user);
         $smartMatchIds = $recipes
-            ->filter(fn (Recipe $r) => $this->smartPlanService->isRecipeSmartMatch($r, $smartPlan['goal']))
+            ->filter(fn (Recipe $r) => in_array($r->id, $safeRecipeIds, true) && $this->smartPlanService->isRecipeSmartMatch($r, $smartPlan['goal']))
             ->pluck('id')
             ->all();
 
@@ -401,6 +435,11 @@ class DashboardController extends Controller
             'favoriteRecipeIds' => $favoriteRecipeIds,
             'smartPlan' => $smartPlan,
             'smartMatchIds' => $smartMatchIds,
+            'safeRecipeIds' => $safeRecipeIds,
+            'hasPersonalProfile' => $hasPersonalProfile,
+            'hasDietConstraint' => $hasDietConstraint,
+            'filterByProfile' => $filterByProfile,
+            'profileSafetyNote' => $hasPersonalProfile ? $this->guardrailService->buildSafetyNote($profile) : null,
         ]);
     }
 
@@ -569,9 +608,18 @@ class DashboardController extends Controller
             ],
         );
 
+        // Otomatis perbarui Rekomendasi Personal (AI Gemini / fallback) begitu profil disimpan agar Beranda langsung selaras.
+        if (Exercise::query()->exists() || Recipe::query()->exists()) {
+            try {
+                $this->geminiRecommendationService->generateAndStore($user);
+            } catch (\Throwable) {
+                // Tetap simpan profil dengan sukses meskipun pembaruan otomatis gagal.
+            }
+        }
+
         return redirect()
             ->to(route('dashboard.settings').'#personalisasi')
-            ->with('personalization_success', 'Profil personalisasi berhasil disimpan. Buka Beranda untuk membuat atau memperbarui rekomendasi personal Anda.');
+            ->with('personalization_success', 'Profil personalisasi berhasil disimpan. Smart Daily Plan, katalog latihan, resep sehat, dan Rekomendasi Personal AI Anda sudah ikut menyesuaikan!');
     }
 
     public function updateProfile(Request $request): RedirectResponse

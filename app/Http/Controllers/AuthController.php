@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WaterLog;
 use App\Services\GeminiRecommendationService;
 use App\Services\JwtService;
+use App\Services\PersonalizationGuardrailService;
 use App\Services\SmartPlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,7 @@ class AuthController extends Controller
         private readonly JwtService $jwtService,
         private readonly SmartPlanService $smartPlanService,
         private readonly GeminiRecommendationService $geminiRecommendationService,
+        private readonly PersonalizationGuardrailService $guardrailService,
     ) {}
 
     public function showLogin(): View
@@ -153,14 +155,28 @@ class AuthController extends Controller
 
         $bmiTrend = $user->bmiHistories()->limit(8)->get()->reverse()->values();
 
-        $todayDay = (int) now()->isoWeekday();
-        $todayExercises = Exercise::query()
-            ->where('day_of_week', $todayDay === 7 ? 1 : $todayDay)
-            ->orderBy('id')
-            ->limit(2)
-            ->get();
+        $personalProfile = $user->personalizationProfile()->first();
 
-        $featuredRecipes = Recipe::query()->orderBy('id')->limit(3)->get();
+        $todayDay = (int) now()->isoWeekday();
+        $todayPool = Exercise::query()
+            ->where('day_of_week', $todayDay)
+            ->orderBy('id')
+            ->get();
+        $todayExercises = $this->guardrailService
+            ->filterExercises($todayPool, $personalProfile)
+            ->take(2)
+            ->values();
+        if ($todayExercises->isEmpty()) {
+            $todayExercises = $this->guardrailService
+                ->filterExercises(Exercise::query()->orderBy('id')->get(), $personalProfile)
+                ->take(2)
+                ->values();
+        }
+
+        $featuredRecipes = $this->guardrailService
+            ->filterRecipes(Recipe::query()->orderBy('id')->get(), $personalProfile)
+            ->take(3)
+            ->values();
 
         // Gabungkan aktivitas terbaru pengguna (Latihan selesai, BMI, Kalori, Favorit)
         $activities = collect();
@@ -223,7 +239,6 @@ class AuthController extends Controller
             ->values();
 
         // Data profil personalisasi & rekomendasi terakhir tersimpan (tidak memanggil API saat halaman dibuka)
-        $personalProfile = $user->personalizationProfile()->first();
         $profileCompletion = $personalProfile
             ? $personalProfile->completionSummary()
             : ['filled' => 0, 'total' => 6, 'has_any' => false];

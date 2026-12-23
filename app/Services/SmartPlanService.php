@@ -7,12 +7,18 @@ use App\Models\CalorieHistory;
 use App\Models\Exercise;
 use App\Models\Recipe;
 use App\Models\User;
+use App\Models\UserPersonalizationProfile;
 use Illuminate\Support\Collection;
 
 class SmartPlanService
 {
+    public function __construct(
+        private readonly PersonalizationGuardrailService $guardrail,
+    ) {}
+
     /**
-     * Menghasilkan rekomendasi harian personal (strategi, target kalori, menu 4 waktu makan, dan latihan).
+     * Menghasilkan rekomendasi harian personal (strategi, target kalori, menu 4 waktu makan, dan latihan)
+     * yang otomatis mengikuti Profil Personalisasi Kesehatan dan aturan keamanan guardrail.
      */
     public function buildForUser(User $user, ?string $goalOverride = null, int $variant = 0): array
     {
@@ -20,15 +26,22 @@ class SmartPlanService
         $latestBmi = $user->bmiHistories()->first();
         /** @var CalorieHistory|null $latestCalorie */
         $latestCalorie = $user->calorieHistories()->first();
+        /** @var UserPersonalizationProfile|null $profile */
+        $profile = $user->personalizationProfile()->first();
 
         $baseTdee = $latestCalorie ? (int) $latestCalorie->tdee : 2200;
         $bmiCategory = $latestBmi?->category ?? 'Berat Badan Ideal';
 
-        // Tentukan tujuan otomatis dari kategori BMI (kecuali user mengganti manual di tombol tab)
-        $autoGoal = match ($bmiCategory) {
-            'Berat Badan Kurang' => 'surplus',
-            'Berat Badan Berlebih', 'Obesitas' => 'defisit',
-            default => 'maintain',
+        // Prioritaskan tujuan dari Profil Personalisasi jika sudah diisi, lalu fallback ke kategori BMI.
+        $autoGoal = match ($profile?->tujuan) {
+            'turun_berat' => 'defisit',
+            'naik_massa_otot' => 'surplus',
+            'jaga_kebugaran' => 'maintain',
+            default => match ($bmiCategory) {
+                'Berat Badan Kurang' => 'surplus',
+                'Berat Badan Berlebih', 'Obesitas' => 'defisit',
+                default => 'maintain',
+            },
         };
 
         $goal = in_array($goalOverride, ['defisit', 'maintain', 'surplus'], true)
@@ -66,16 +79,20 @@ class SmartPlanService
         };
 
         $allRecipes = Recipe::query()->orderBy('id')->get();
+        // Terapkan guardrail alergi & preferensi diet pada Smart Daily Plan.
+        $safeRecipes = $this->guardrail->filterRecipes($allRecipes, $profile);
+        $preference = strtolower((string) ($profile?->preferensi_makan ?? 'bebas'));
+
         $mealSlots = ['Sarapan', 'Makan Siang', 'Makan Malam', 'Camilan'];
         $selectedMeals = [];
 
         foreach ($mealSlots as $slotIdx => $slot) {
-            $pool = $allRecipes->where('category', $slot)->values();
+            $pool = $safeRecipes->where('category', $slot)->values();
             if ($pool->isEmpty()) {
                 continue;
             }
 
-            $sorted = $strategy['sort_calories'] === 'asc'
+            $sorted = ($strategy['sort_calories'] === 'asc' || $preference === 'rendah_kalori')
                 ? $pool->sortBy('calories')->values()
                 : $pool->sortByDesc('protein_g')->values();
 
@@ -89,23 +106,31 @@ class SmartPlanService
         $planCarbs = (int) $mealCollection->sum('carbs_g');
         $planFat = (int) $mealCollection->sum('fat_g');
 
-        // Pilih latihan paling cocok untuk strategi hari ini
-        $exercises = Exercise::query()
-            ->whereIn('category', $strategy['preferred_categories'])
-            ->orderBy('id')
-            ->get();
+        // Pilih latihan paling cocok yang juga lolos aturan keamanan cedera & sesuai level profil.
+        $allExercises = Exercise::query()->orderBy('id')->get();
+        $safeExercises = $this->guardrail->filterExercises($allExercises, $profile);
 
-        if ($exercises->isEmpty()) {
-            $exercises = Exercise::query()->orderBy('id')->get();
+        $preferredPool = $safeExercises
+            ->whereIn('category', $strategy['preferred_categories'])
+            ->values();
+
+        $candidatePool = $preferredPool->isNotEmpty() ? $preferredPool : $safeExercises;
+        $preferredLevel = $profile?->level_latihan;
+        if ($preferredLevel) {
+            $levelMatched = $candidatePool->where('level', $preferredLevel)->values();
+            if ($levelMatched->isNotEmpty()) {
+                $candidatePool = $levelMatched;
+            }
         }
 
-        $recommendedExercise = $exercises->isNotEmpty()
-            ? $exercises->get($variant % $exercises->count())
+        $recommendedExercise = $candidatePool->isNotEmpty()
+            ? $candidatePool->get($variant % $candidatePool->count())
             : null;
 
         // Hitung streak konsistensi latihan (hari berturut-turut dengan sesi selesai)
         $streakDays = $this->calculateWorkoutStreak($user);
         $completedCount = $user->workoutSessions()->count();
+        $profileApplied = $profile !== null && $profile->completionSummary()['has_any'];
 
         return [
             'goal' => $goal,
@@ -127,6 +152,8 @@ class SmartPlanService
             'variant' => $variant,
             'streak_days' => $streakDays,
             'completed_sessions' => $completedCount,
+            'profile_applied' => $profileApplied,
+            'safety_note' => $profileApplied ? $this->guardrail->buildSafetyNote($profile) : null,
         ];
     }
 

@@ -16,9 +16,18 @@
     </div>
 
     <!-- Floating Glass Search & Category Filter Toolbar -->
+    @if ($hasPersonalProfile && $profileSafetyNote)
+        <div class="dash-alert dash-alert--success reveal-up" style="margin-bottom: 14px;" role="status">
+            <span><strong>Personalisasi Profil Aktif:</strong> {{ $profileSafetyNote }}</span>
+        </div>
+    @endif
+
     <div class="glass-card catalog-toolbar reveal-up" style="animation-delay: 0.05s;">
         <form method="GET" action="{{ route('dashboard.recipes') }}" class="search-box">
             <input type="hidden" name="category" value="{{ $selectedCategory }}">
+            @if ($filterByProfile)
+                <input type="hidden" name="sesuai_profil" value="1">
+            @endif
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
@@ -29,11 +38,19 @@
             @foreach ($categories as $category)
                 <a
                     class="filter-pill {{ $selectedCategory === $category ? 'is-active' : '' }}"
-                    href="{{ route('dashboard.recipes', array_filter(['category' => $category === 'Semua' ? null : $category, 'q' => $search ?: null])) }}"
+                    href="{{ route('dashboard.recipes', array_filter(['category' => $category === 'Semua' ? null : $category, 'q' => $search ?: null, 'sesuai_profil' => $filterByProfile ? 1 : null])) }}"
                 >
                     {{ $category }}
                 </a>
             @endforeach
+            @if ($hasPersonalProfile)
+                <a
+                    class="filter-pill {{ $filterByProfile ? 'is-active' : '' }}"
+                    href="{{ route('dashboard.recipes', array_filter(['category' => $selectedCategory === 'Semua' ? null : $selectedCategory, 'q' => $search ?: null, 'sesuai_profil' => $filterByProfile ? null : 1])) }}"
+                >
+                    {{ $filterByProfile ? '✓ Sesuai Profil Aktif' : '✓ Sesuai Profil Saya' }}
+                </a>
+            @endif
         </div>
     </div>
 
@@ -46,7 +63,10 @@
     @else
         <div class="catalog-grid">
             @foreach ($recipes as $idx => $recipe)
-                @php $isFav = in_array($recipe->id, $favoriteRecipeIds, true); @endphp
+                @php
+                    $isFav = in_array($recipe->id, $favoriteRecipeIds, true);
+                    $isSafeForProfile = in_array($recipe->id, $safeRecipeIds, true);
+                @endphp
                 <article class="glass-card glass-card--interactive media-card reveal-up" style="animation-delay: {{ 0.06 + ($idx * 0.04) }}s;">
                     <div class="media-card-cover">
                         <img src="{{ asset($recipe->image_url) }}" alt="{{ $recipe->name }}" loading="lazy" decoding="async">
@@ -56,6 +76,13 @@
                             <span class="pill pill--emerald" style="background: rgba(236, 253, 245, 0.94); color: #065f46;">{{ $recipe->calories }} kkal</span>
                             @if (in_array($recipe->id, $smartMatchIds, true))
                                 <span class="pill pill--amber" style="background: rgba(255, 191, 32, 0.95); color: #062029;">&#9733; Cocok Target Anda</span>
+                            @endif
+                            @if ($hasDietConstraint)
+                                @if ($isSafeForProfile)
+                                    <span class="pill pill--emerald" style="background: rgba(236, 253, 245, 0.95); color: #065f46;">&#10003; Aman untuk Profilmu</span>
+                                @else
+                                    <span class="pill pill--rose" style="background: rgba(255, 241, 242, 0.95); color: #9f1239;">&#9888; Hindari (Alergi/Diet)</span>
+                                @endif
                             @endif
                         </div>
                         <button

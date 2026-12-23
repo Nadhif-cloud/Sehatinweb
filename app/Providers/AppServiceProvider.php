@@ -33,15 +33,15 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Auto-migrasi & seeder satu kali di lingkungan serverless/edge (seperti Wasmer Edge) saat skema terbaru belum tersedia.
+        // Auto-migrasi & seeder satu kali di lingkungan serverless/edge (seperti Wasmer Edge) saat skema/katalog terbaru belum tersedia.
         if ($this->app->environment('production') && ! $this->app->runningInConsole()) {
-            $flagFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'sehatin_db_v2_ready_'.md5((string) config('database.default').':'.(string) config('database.connections.'.config('database.default').'.database'));
+            $flagFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'sehatin_db_v3_ready_'.md5((string) config('database.default').':'.(string) config('database.connections.'.config('database.default').'.database'));
             if (! is_file($flagFile)) {
                 try {
                     if (! Schema::hasTable('users') || ! Schema::hasTable('sessions') || ! Schema::hasTable('personal_recommendations')) {
                         Artisan::call('migrate', ['--force' => true]);
                         Artisan::call('db:seed', ['--force' => true]);
-                    } elseif (\App\Models\User::query()->count() === 0) {
+                    } elseif (\App\Models\User::query()->count() === 0 || \App\Models\Exercise::query()->count() < 20 || \App\Models\Recipe::query()->count() < 16) {
                         Artisan::call('db:seed', ['--force' => true]);
                     }
                     @file_put_contents($flagFile, (string) time());
