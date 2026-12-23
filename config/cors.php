@@ -18,6 +18,7 @@ return [
         'http://127.0.0.1:5500',
         'http://localhost:8000',
         'http://127.0.0.1:8000',
+        'https://sehatinweb.wasmer.app',
     ],
 
     'allowed_origins_patterns' => [],

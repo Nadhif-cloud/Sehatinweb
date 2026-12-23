@@ -13,9 +13,24 @@ Route::redirect('/', '/sehatin.html')->name('home');
 // Fallback penyajian file public storage untuk runtime edge/serverless yang tidak mendukung symlink.
 Route::get('/storage/{path}', function (string $path) {
     abort_if(str_contains($path, '..'), 404);
-    abort_unless(Storage::disk('public')->exists($path), 404);
 
-    return Storage::disk('public')->response($path);
+    if (Storage::disk('public')->exists($path)) {
+        return Storage::disk('public')->response($path);
+    }
+
+    $seededFallback = [
+        'programs/program-latihan-7-hari.jpg' => 'assets/catalog/exercise-hiit-strength.jpg',
+        'programs/inspirasi-menu-sehat.jpg' => 'assets/catalog/recipe-smoothie-bowl.jpg',
+        'programs/analisis-bmi-kalori.jpg' => 'assets/catalog/recipe-avocado-salad.jpg',
+        'programs/yoga-pemulihan-aktif.jpg' => 'assets/catalog/exercise-yoga-flow.jpg',
+        'programs/kardio-hiit-fatburn.jpg' => 'assets/catalog/exercise-hiit-cardio.jpg',
+    ];
+
+    if (isset($seededFallback[$path]) && is_file(public_path($seededFallback[$path]))) {
+        return response()->file(public_path($seededFallback[$path]));
+    }
+
+    abort(404);
 })->where('path', '.*')->name('storage.fallback');
 
 // Status sesi ringan untuk sinkronisasi navbar pada halaman landing sehatin.html.

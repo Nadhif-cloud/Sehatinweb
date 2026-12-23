@@ -51,7 +51,11 @@ class ProgramSeeder extends Seeder
             $sourceFile = public_path('assets/'.$item['source']);
 
             if (is_file($sourceFile)) {
-                Storage::disk('public')->put($relativePath, file_get_contents($sourceFile));
+                try {
+                    Storage::disk('public')->put($relativePath, file_get_contents($sourceFile));
+                } catch (\Throwable) {
+                    // Runtime serverless dengan storage read-only akan dilayani lewat fallback route /storage.
+                }
             }
 
             Program::query()->updateOrCreate(
